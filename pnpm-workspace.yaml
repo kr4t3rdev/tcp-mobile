@@ -1,0 +1,5 @@
+fetchRetries: 5
+
+fetchTimeout: 120000
+
+networkConcurrency: 4

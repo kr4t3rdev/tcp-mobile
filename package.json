@@ -1,0 +1,26 @@
+{
+  "name": "@tcp/mobile-reference-client",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "test": "vitest run src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.7",
+    "expo": "~54.0.36",
+    "expo-constants": "~18.0.13",
+    "expo-secure-store": "~15.0.8",
+    "react": "19.1.0",
+    "react-native": "0.81.5"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.18",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
