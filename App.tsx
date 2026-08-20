@@ -1,43 +1,46 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from 'react';
-import { BackHandler, Button, SafeAreaView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 import type { AuthenticatedUser } from './sdks/mobile-v1/typescript/src/models';
 import { createAppSessionManager } from './src/app-session';
 import { SessionAuthError } from './src/session-manager';
 import { AdminPanel } from './src/AdminPanel';
-import { BusinessDashboard } from './src/BusinessDashboard';
+import { BusinessShell } from './src/BusinessShell';
 import { createGeneratedAdminApi } from './src/admin-api';
 import { createGeneratedBusinessApi } from './src/business-api';
-import { SalesSurface } from './src/SalesSurface';
 import { createGeneratedSalesApi } from './src/sales-api';
-import { handleMobileBack, type MobileScreen } from './src/mobile-navigation';
-
-const lightTheme = {
-  background: '#ffffff',
-  text: '#1f2937',
-  border: '#6b7280',
-  error: '#b91c1c',
-};
-
-const darkTheme = {
-  background: '#111827',
-  text: '#f9fafb',
-  border: '#9ca3af',
-  error: '#fca5a5',
-};
+import { createGeneratedProductsApi } from './src/products-api';
+import { createGeneratedClientsApi } from './src/clients-api';
+import { createGeneratedProvidersApi } from './src/providers-api';
+import { createGeneratedWarehousesApi } from './src/warehouses-api';
+import { createAccountingClients } from './src/accounting-clients';
+import { AppButton } from './src/components';
+import { AppearanceProvider, createSecureAppearanceStorage, useAppearance } from './src/theme';
 
 /**
- * @description Minimal authentication-only reference client for the TCP mobile API.
- * @returns {JSX.Element} Loading, error, login, or authenticated state.
+ * @description Provides the resolved appearance and bootstraps the reference client.
+ * @returns {JSX.Element} Appearance-scoped application root.
  */
 export default function App(): JSX.Element {
+  return (
+    <AppearanceProvider storage={createSecureAppearanceStorage()}>
+      <AppRoot />
+    </AppearanceProvider>
+  );
+}
+
+/**
+ * @description Handles session state and renders login, status, admin, or business surfaces.
+ * @returns {JSX.Element} The active application surface.
+ */
+function AppRoot(): JSX.Element {
+  const { theme } = useAppearance();
   const apiBaseUrl = String(Constants.expoConfig?.extra?.apiBaseUrl ?? '');
   const [status, setStatus] = useState<'loading' | 'signed-out' | 'signed-in' | 'error'>('loading');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
-  const [screen, setScreen] = useState<MobileScreen>('dashboard');
   const manager = useMemo(() => apiBaseUrl ? createAppSessionManager(apiBaseUrl) : null, [apiBaseUrl]);
   const handleUnauthorized = useCallback(async () => {
     if (!manager) return;
@@ -52,6 +55,21 @@ export default function App(): JSX.Element {
   const salesApi = useMemo(() => manager && apiBaseUrl
     ? createGeneratedSalesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
+  const productsApi = useMemo(() => manager && apiBaseUrl
+    ? createGeneratedProductsApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    : null, [apiBaseUrl, handleUnauthorized, manager]);
+  const clientsApi = useMemo(() => manager && apiBaseUrl
+    ? createGeneratedClientsApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    : null, [apiBaseUrl, handleUnauthorized, manager]);
+  const providersApi = useMemo(() => manager && apiBaseUrl
+    ? createGeneratedProvidersApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    : null, [apiBaseUrl, handleUnauthorized, manager]);
+  const warehousesApi = useMemo(() => manager && apiBaseUrl
+    ? createGeneratedWarehousesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    : null, [apiBaseUrl, handleUnauthorized, manager]);
+  const accountingClients = useMemo(() => manager && apiBaseUrl
+    ? createAccountingClients(apiBaseUrl, () => manager.getAccessToken(), handleUnauthorized)
+    : null, [apiBaseUrl, handleUnauthorized, manager]);
   const adminApi = useMemo(() => manager && apiBaseUrl
     ? createGeneratedAdminApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
@@ -63,13 +81,6 @@ export default function App(): JSX.Element {
     setPassword('');
     setStatus('signed-out');
   }, [manager]);
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => handleMobileBack(screen, setScreen));
-    return () => subscription.remove();
-  }, [screen]);
 
   useEffect(() => {
     if (!manager) {
@@ -90,23 +101,49 @@ export default function App(): JSX.Element {
     });
   }, [manager]);
 
-  if (status === 'loading') return <CenteredText text="Cargando sesión…" theme={theme} />;
-  if (status === 'error') return <CenteredText text={message} theme={theme} />;
-  if (status === 'signed-in' && businessApi && salesApi && adminApi) {
-    const isAdmin = currentUser?.role === 'admin' && !currentUser.tenantId;
+  if (status === 'loading') return <StatusScreen message="Cargando sesión…" />;
+  if (status === 'error') return <StatusScreen message={message} />;
+  if (status === 'signed-in' && currentUser && businessApi && salesApi && productsApi && clientsApi && providersApi && warehousesApi && adminApi && accountingClients) {
+    const isAdmin = currentUser.role === 'admin' && !currentUser.tenantId;
     if (isAdmin) return <AdminPanel api={adminApi} onLogout={() => void handleLogout()} />;
-    return screen === 'sales'
-      ? <SalesSurface api={salesApi} onNavigateToDashboard={() => setScreen('dashboard')} />
-      : <BusinessDashboard api={businessApi} onNavigateToSales={() => setScreen('sales')} />;
+    return (
+      <BusinessShell
+        accountingClients={accountingClients}
+        businessApi={businessApi}
+        salesApi={salesApi}
+        productsApi={productsApi}
+        clientsApi={clientsApi}
+        providersApi={providersApi}
+        warehousesApi={warehousesApi}
+        user={currentUser}
+        onLogout={() => void handleLogout()}
+      />
+    );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={styles.content}>
-        <Text style={[styles.title, { color: theme.text }]}>TCP Mobile</Text>
-        <TextInput accessibilityLabel="Correo electrónico" autoCapitalize="none" onChangeText={setEmail} placeholder="Correo electrónico" placeholderTextColor={theme.border} style={[styles.input, { borderColor: theme.border, color: theme.text }]} value={email} />
-        <TextInput accessibilityLabel="Contraseña" onChangeText={setPassword} placeholder="Contraseña" placeholderTextColor={theme.border} secureTextEntry style={[styles.input, { borderColor: theme.border, color: theme.text }]} value={password} />
-        <Button title="Iniciar sesión" onPress={() => {
+        <Text style={[styles.title, { color: theme.colors.label }]}>TCP Mobile</Text>
+        <TextInput
+          accessibilityLabel="Correo electrónico"
+          autoCapitalize="none"
+          onChangeText={setEmail}
+          placeholder="Correo electrónico"
+          placeholderTextColor={theme.colors.placeholder}
+          style={[styles.input, { borderColor: theme.colors.separator, color: theme.colors.label }]}
+          value={email}
+        />
+        <TextInput
+          accessibilityLabel="Contraseña"
+          onChangeText={setPassword}
+          placeholder="Contraseña"
+          placeholderTextColor={theme.colors.placeholder}
+          secureTextEntry
+          style={[styles.input, { borderColor: theme.colors.separator, color: theme.colors.label }]}
+          value={password}
+        />
+        <AppButton label="Iniciar sesión" onPress={() => {
           if (!manager) return;
           setMessage('');
           setStatus('loading');
@@ -118,19 +155,30 @@ export default function App(): JSX.Element {
             setMessage(loginErrorMessage(error));
           });
         }} />
-        {message ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.error }]}>{message}</Text> : null}
+        {message ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.colors.destructive }]}>{message}</Text> : null}
       </View>
     </SafeAreaView>
   );
 }
 
+interface StatusScreenProps {
+  message: string;
+}
+
 /**
- * @description Displays a centered status message.
- * @param {{ text: string }} props - Message content.
+ * @description Displays a centered themed status message.
+ * @param {StatusScreenProps} props - Message content.
  * @returns {JSX.Element} Status view.
  */
-function CenteredText({ text, theme }: { text: string; theme: typeof lightTheme }): JSX.Element {
-  return <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}><Text style={[styles.content, { color: theme.text }]}>{text}</Text></SafeAreaView>;
+function StatusScreen({ message }: StatusScreenProps): JSX.Element {
+  const { theme } = useAppearance();
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <View style={styles.content}>
+        <Text style={[styles.status, { color: theme.colors.label }]}>{message}</Text>
+      </View>
+    </SafeAreaView>
+  );
 }
 
 /**
@@ -149,7 +197,8 @@ function loginErrorMessage(error: unknown): string {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { flex: 1, justifyContent: 'center', gap: 16, padding: 24 },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 12 },
-  input: { borderRadius: 8, borderWidth: 1, padding: 12 },
   error: { marginTop: 12 },
+  input: { borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, fontSize: 17, minHeight: 44, paddingHorizontal: 12 },
+  status: { fontSize: 17, textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '700', marginBottom: 12 },
 });
