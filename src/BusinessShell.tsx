@@ -23,6 +23,11 @@ import type { NominaApiClient } from './payroll-api';
 import type { GastosApiClient } from './expenses-api';
 import type { ConceptosGastoApiClient } from './expense-concepts-api';
 import type { ProduccionApiClient } from './production-api';
+import type { MiEmpresaApiClient } from './company-api';
+import type { UsuariosApiClient } from './users-api';
+import type { ReferidosApiClient } from './referrals-api';
+import type { LicenciasApiClient } from './licenses-api';
+import type { PlanesApiClient } from './plans-api';
 import type { CuentasBancariasApiClient } from './bank-accounts-api';
 import type { CuentasXCobrarApiClient } from './accounts-receivable-api';
 import type { CuentasXPagarApiClient } from './accounts-payable-api';
@@ -60,6 +65,11 @@ import { ProductionSurface } from './ProductionSurface';
 import { BankAccountsSurface } from './BankAccountsSurface';
 import { ExchangeSurface } from './ExchangeSurface';
 import { AdvancesSurface } from './AdvancesSurface';
+import { MiEmpresaSurface } from './MiEmpresaSurface';
+import { UsuariosSurface } from './UsuariosSurface';
+import { ReferidosSurface } from './ReferidosSurface';
+import { LicenciasSurface } from './LicenciasSurface';
+import { PlanesSurface } from './PlanesSurface';
 import { BUSINESS_TABS, handleMobileBack, handleGestionBack, handleAccionesBack, TabBar, useReduceMotion, type BusinessTab } from './navigation';
 import { useAppearance } from './theme';
 import type { AccountingClients } from './accounting-clients';
@@ -92,6 +102,11 @@ interface BusinessShellProps {
   accountsPayableApi: CuentasXPagarApiClient;
   exchangeApi: ExchangeConverterApiClient;
   advancesApi: AnticiposApiClient;
+  companyApi: MiEmpresaApiClient;
+  usersApi: UsuariosApiClient;
+  referralsApi: ReferidosApiClient;
+  licensesApi: LicenciasApiClient;
+  plansApi: PlanesApiClient;
   dashboardApi: DashboardApiClient;
   user: AuthenticatedUser;
   onLogout: () => void;
@@ -120,6 +135,11 @@ export function BusinessShell({
   accountsPayableApi,
   exchangeApi,
   advancesApi,
+  companyApi,
+  usersApi,
+  referralsApi,
+  licensesApi,
+  plansApi,
   dashboardApi,
   user,
   onLogout,
@@ -131,6 +151,7 @@ export function BusinessShell({
   const [gestionScreen, setGestionScreen] = useState<string>('menu');
   const [accionesScreen, setAccionesScreen] = useState<string>('menu');
   const [contabilidadScreen, setContabilidadScreen] = useState<string>('menu');
+  const [configuracionScreen, setConfiguracionScreen] = useState<string>('menu');
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener(
@@ -142,11 +163,15 @@ export function BusinessShell({
           setContabilidadScreen('menu');
           return true;
         }
+        if (activeTab === 'configuracion' && configuracionScreen !== 'menu') {
+          setConfiguracionScreen('menu');
+          return true;
+        }
         return handleMobileBack(activeTab, setActiveTab);
       },
     );
     return () => subscription.remove();
-  }, [activeTab, gestionScreen, accionesScreen, contabilidadScreen]);
+  }, [activeTab, gestionScreen, accionesScreen, contabilidadScreen, configuracionScreen]);
 
   const renderGestionScreen = (): JSX.Element => {
     switch (gestionScreen) {
@@ -214,24 +239,44 @@ export function BusinessShell({
     }
   };
 
+  const renderConfiguracionScreen = (): JSX.Element => {
+    switch (configuracionScreen) {
+      case 'miEmpresa': return <MiEmpresaSurface api={companyApi} />;
+      case 'usuarios': return <UsuariosSurface api={usersApi} />;
+      case 'referidos': return <ReferidosSurface api={referralsApi} />;
+      case 'licencias': return <LicenciasSurface api={licensesApi} />;
+      case 'planes': return <PlanesSurface api={plansApi} />;
+      default: return (
+        <ConfiguracionSurface companyApi={companyApi} usersApi={usersApi} referralsApi={referralsApi}
+          licensesApi={licensesApi} plansApi={plansApi}
+          onSelectMiEmpresa={() => setConfiguracionScreen('miEmpresa')}
+          onSelectUsuarios={() => setConfiguracionScreen('usuarios')}
+          onSelectReferidos={() => setConfiguracionScreen('referidos')}
+          onSelectContratos={() => setConfiguracionScreen('contratos')}
+          onSelectLicencias={() => setConfiguracionScreen('licencias')}
+          onSelectPlanes={() => setConfiguracionScreen('planes')} />
+      );
+    }
+  };
+
   const renderActiveScreen = (): JSX.Element => {
     switch (activeTab) {
       case 'dashboard': return <DashboardSurface api={dashboardApi} />;
       case 'gestion': return renderGestionScreen();
       case 'acciones': return renderAccionesScreen();
       case 'contabilidad': return renderContabilidadScreen();
-      case 'configuracion': return <ConfiguracionSurface />;
+      case 'configuracion': return renderConfiguracionScreen();
       default: return <DashboardSurface />;
     }
   };
 
   return (
     <SafeAreaView style={[styles.shell, { backgroundColor: theme.colors.background }]}>
-      <AnimatedSurface key={activeTab + gestionScreen + accionesScreen + contabilidadScreen}>
+      <AnimatedSurface key={activeTab + gestionScreen + accionesScreen + contabilidadScreen + configuracionScreen}>
         {renderActiveScreen()}
       </AnimatedSurface>
       <TabBar tabs={BUSINESS_TABS} activeTab={activeTab} onSelect={(tab) => {
-        setActiveTab(tab); setGestionScreen('menu'); setAccionesScreen('menu'); setContabilidadScreen('menu');
+        setActiveTab(tab); setGestionScreen('menu'); setAccionesScreen('menu'); setContabilidadScreen('menu'); setConfiguracionScreen('menu');
       }} />
     </SafeAreaView>
   );
