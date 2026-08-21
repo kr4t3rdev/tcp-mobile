@@ -7,14 +7,13 @@ import type { ProductsApiClient } from './products-api';
 import type { ClientsApiClient } from './clients-api';
 import type { ProvidersApiClient } from './providers-api';
 import type { WarehousesApiClient } from './warehouses-api';
-import { BusinessDashboard } from './BusinessDashboard';
-import { AccountingShell, type AccountingModule } from './AccountingShell';
-import { ProfileSurface } from './ProfileSurface';
 import { ProductsSurface } from './ProductsSurface';
 import { ClientesSurface } from './ClientesSurface';
 import { ProveedoresSurface } from './ProveedoresSurface';
 import { AlmacenesSurface } from './AlmacenesSurface';
-import { SalesSurface } from './SalesSurface';
+import { PriceListSurface } from './PriceListSurface';
+import { PosSurface } from './PosSurface';
+import { CategoriesSurface } from './CategoriesSurface';
 import { BUSINESS_TABS, handleMobileBack, TabBar, useReduceMotion, type BusinessTab } from './navigation';
 import { useAppearance } from './theme';
 import type { AccountingClients } from './accounting-clients';
@@ -50,7 +49,7 @@ export function BusinessShell({
   accountingClients,
 }: BusinessShellProps): JSX.Element {
   const { theme } = useAppearance();
-  const [activeTab, setActiveTab] = useState<BusinessTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<BusinessTab>('products');
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener(
@@ -63,9 +62,7 @@ export function BusinessShell({
   return (
     <SafeAreaView style={[styles.shell, { backgroundColor: theme.colors.background }]}>
       <AnimatedSurface key={activeTab}>
-        {activeTab === 'sales' ? (
-          <SalesSurface api={salesApi} />
-        ) : activeTab === 'products' ? (
+        {activeTab === 'products' ? (
           <ProductsSurface api={productsApi} />
         ) : activeTab === 'clients' ? (
           <ClientesSurface api={clientsApi} />
@@ -73,23 +70,14 @@ export function BusinessShell({
           <ProveedoresSurface api={providersApi} />
         ) : activeTab === 'warehouses' ? (
           <AlmacenesSurface api={warehousesApi} />
-        ) : activeTab === 'accounting' ? (
-          <AccountingShell
-            bankingApi={accountingClients?.banking}
-            reconciliationApi={accountingClients?.reconciliation}
-            receivablesPayablesApi={accountingClients?.receivablesPayables}
-            cashFinancingApi={accountingClients?.cashFinancing}
-            advancesApi={accountingClients?.advances}
-            exchangeApi={accountingClients?.exchange}
-            paymentTypesApi={accountingClients?.paymentTypes}
-            capitalApi={accountingClients?.capital}
-            logsApi={accountingClients?.logs}
-            onSelectModule={onSelectAccountingModule ?? (() => undefined)}
-          />
-        ) : activeTab === 'profile' ? (
-          <ProfileSurface user={user} onLogout={onLogout} />
+        ) : activeTab === 'priceList' ? (
+          <PriceListSurface />
+        ) : activeTab === 'pos' ? (
+          <PosSurface />
+        ) : activeTab === 'categories' ? (
+          <CategoriesSurface />
         ) : (
-          <BusinessDashboard api={businessApi} />
+          <ProductsSurface api={productsApi} />
         )}
       </AnimatedSurface>
       <TabBar tabs={BUSINESS_TABS} activeTab={activeTab} onSelect={setActiveTab} />

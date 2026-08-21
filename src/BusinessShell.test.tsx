@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, waitFor } from '@testing-library/react-native';
 import { __testControls } from '../test/mocks/react-native';
 import { renderWithAppearance } from '../test/helpers/render';
 import type { AuthenticatedUser } from '../sdks/mobile-v1/typescript/src/models';
@@ -95,54 +95,100 @@ describe('BusinessShell', () => {
     } as ReturnType<typeof useBusinessSurface>);
   });
 
-  it('shows the Resumen surface by default', async () => {
-    const { findByText } = renderShell();
-
-    expect(await findByText('Indicadores')).toBeOnTheScreen();
-  });
-
-  it('shows the tab bar with the eight business sections', async () => {
+  it('shows the tab bar with the seven business sections', async () => {
     const { getAllByRole } = renderShell();
 
-    expect(getAllByRole('tab')).toHaveLength(8);
+    const tabs = getAllByRole('tab');
+    expect(tabs).toHaveLength(7);
   });
 
-  it('switches to the Ventas surface from its tab', async () => {
-    const { getByRole, findByText } = renderShell();
+  it('marks the Productos tab as selected by default', () => {
+    const { getAllByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Ventas' }));
-
-    expect(await findByText('No hay ventas para mostrar.')).toBeOnTheScreen();
+    const selectedTabs = getAllByRole('tab').filter(
+      (tab) => tab.props.accessibilityState?.selected === true,
+    );
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Productos');
   });
 
-  it('switches to the Contabilidad surface from its tab', async () => {
-    const { getByRole, findByText } = renderShell();
+  it('switches selection to Proveedores when its tab is pressed', () => {
+    const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Contabilidad' }));
+    fireEvent.press(getByRole('tab', { name: 'Proveedores' }));
 
-    expect(await findByText('Bancos')).toBeOnTheScreen();
+    const selectedTabs = getAllByRole('tab').filter(
+      (tab) => tab.props.accessibilityState?.selected === true,
+    );
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Proveedores');
   });
 
-  it('switches to the Perfil surface from its tab', async () => {
-    const { getByRole, findByText } = renderShell();
+  it('switches selection to Almacenes when its tab is pressed', () => {
+    const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Perfil' }));
+    fireEvent.press(getByRole('tab', { name: 'Almacenes' }));
 
-    expect(await findByText('Ana Torres')).toBeOnTheScreen();
+    const selectedTabs = getAllByRole('tab').filter(
+      (tab) => tab.props.accessibilityState?.selected === true,
+    );
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Almacenes');
   });
 
-  it('returns to Resumen with the back gesture from Ventas', async () => {
-    const { getByRole, findByText } = renderShell();
+  it('switches selection to Listado de Precio when its tab is pressed', () => {
+    const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Ventas' }));
-    await findByText('No hay ventas para mostrar.');
+    fireEvent.press(getByRole('tab', { name: 'Listado de Precio' }));
+
+    const selectedTabs = getAllByRole('tab').filter(
+      (tab) => tab.props.accessibilityState?.selected === true,
+    );
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Listado de Precio');
+  });
+
+  it('switches selection to Puntos de Venta when its tab is pressed', () => {
+    const { getAllByRole, getByRole } = renderShell();
+
+    fireEvent.press(getByRole('tab', { name: 'Puntos de Venta' }));
+
+    const selectedTabs = getAllByRole('tab').filter(
+      (tab) => tab.props.accessibilityState?.selected === true,
+    );
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Puntos de Venta');
+  });
+
+  it('switches selection to Categorias when its tab is pressed', () => {
+    const { getAllByRole, getByRole } = renderShell();
+
+    fireEvent.press(getByRole('tab', { name: 'Categorias' }));
+
+    const selectedTabs = getAllByRole('tab').filter(
+      (tab) => tab.props.accessibilityState?.selected === true,
+    );
+    expect(selectedTabs).toHaveLength(1);
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Categorias');
+  });
+
+  it('returns to Productos with the back gesture from Proveedores', async () => {
+    const { getAllByRole, getByRole } = renderShell();
+
+    fireEvent.press(getByRole('tab', { name: 'Proveedores' }));
 
     const consumed = __testControls.backHandlers[0]();
     expect(consumed).toBe(true);
-    expect(await findByText('Indicadores')).toBeOnTheScreen();
+
+    await waitFor(() => {
+      const selectedTabs = getAllByRole('tab').filter(
+        (tab) => tab.props.accessibilityState?.selected === true,
+      );
+      expect(selectedTabs[0].props.accessibilityLabel).toBe('Productos');
+    });
   });
 
-  it('leaves the back gesture to the operating system on Resumen', () => {
+  it('leaves the back gesture to the operating system on Productos', () => {
     renderShell();
 
     const consumed = __testControls.backHandlers[0]();

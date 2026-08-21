@@ -4,12 +4,12 @@ import { handleMobileBack } from './navigation-back';
 import type { BusinessTab } from './types';
 
 describe('business tab definitions', () => {
-  it('defines the eight business sections in order', () => {
-    expect(BUSINESS_TABS.map((tab) => tab.id)).toEqual(['dashboard', 'products', 'clients', 'providers', 'warehouses', 'sales', 'accounting', 'profile']);
+  it('defines the seven business sections in order', () => {
+    expect(BUSINESS_TABS.map((tab) => tab.id)).toEqual(['products', 'providers', 'clients', 'warehouses', 'priceList', 'pos', 'categories']);
   });
 
   it('labels every tab in neutral Spanish', () => {
-    expect(BUSINESS_TABS.map((tab) => tab.label)).toEqual(['Resumen', 'Productos', 'Clientes', 'Proveedores', 'Almacenes', 'Ventas', 'Contabilidad', 'Perfil']);
+    expect(BUSINESS_TABS.map((tab) => tab.label)).toEqual(['Productos', 'Proveedores', 'Clientes', 'Almacenes', 'Listado de Precio', 'Puntos de Venta', 'Categorias']);
   });
 
   it('provides an SF Symbol name per tab', () => {
@@ -21,65 +21,57 @@ describe('business tab definitions', () => {
 });
 
 describe('mobile navigation back', () => {
-  const tabs: BusinessTab[] = ['dashboard', 'products', 'clients', 'providers', 'warehouses', 'sales', 'accounting', 'profile'];
+  const tabs: BusinessTab[] = ['products', 'providers', 'clients', 'warehouses', 'priceList', 'pos', 'categories'];
 
-  it('returns to the dashboard from sales and consumes the event', () => {
-    const navigate = (target: BusinessTab) => targets.push(target);
-    const targets: BusinessTab[] = [];
-
-    expect(handleMobileBack('sales', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
-  });
-
-  it('returns to the dashboard from products and consumes the event', () => {
-    const navigate = (target: BusinessTab) => targets.push(target);
-    const targets: BusinessTab[] = [];
-
-    expect(handleMobileBack('products', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
-  });
-
-  it('returns to the dashboard from profile and consumes the event', () => {
-    const navigate = (target: BusinessTab) => targets.push(target);
-    const targets: BusinessTab[] = [];
-
-    expect(handleMobileBack('profile', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
-  });
-
-  it('returns to the dashboard from accounting and consumes the event', () => {
-    const navigate = (target: BusinessTab) => targets.push(target);
-    const targets: BusinessTab[] = [];
-
-    expect(handleMobileBack('accounting', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
-  });
-
-  it('returns to the dashboard from clients and consumes the event', () => {
-    const navigate = (target: BusinessTab) => targets.push(target);
-    const targets: BusinessTab[] = [];
-
-    expect(handleMobileBack('clients', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
-  });
-
-  it('returns to the dashboard from providers and consumes the event', () => {
+  it('returns to products from providers and consumes the event', () => {
     const navigate = (target: BusinessTab) => targets.push(target);
     const targets: BusinessTab[] = [];
 
     expect(handleMobileBack('providers', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
+    expect(targets).toEqual(['products']);
   });
 
-  it('returns to the dashboard from warehouses and consumes the event', () => {
+  it('returns to products from clients and consumes the event', () => {
+    const navigate = (target: BusinessTab) => targets.push(target);
+    const targets: BusinessTab[] = [];
+
+    expect(handleMobileBack('clients', navigate)).toBe(true);
+    expect(targets).toEqual(['products']);
+  });
+
+  it('returns to products from warehouses and consumes the event', () => {
     const navigate = (target: BusinessTab) => targets.push(target);
     const targets: BusinessTab[] = [];
 
     expect(handleMobileBack('warehouses', navigate)).toBe(true);
-    expect(targets).toEqual(['dashboard']);
+    expect(targets).toEqual(['products']);
   });
 
-  it('leaves the dashboard back event to the operating system', () => {
-    expect(handleMobileBack('dashboard', (target) => tabs.includes(target))).toBe(false);
+  it('returns to products from priceList and consumes the event', () => {
+    const navigate = (target: BusinessTab) => targets.push(target);
+    const targets: BusinessTab[] = [];
+
+    expect(handleMobileBack('priceList', navigate)).toBe(true);
+    expect(targets).toEqual(['products']);
+  });
+
+  it('returns to products from pos and consumes the event', () => {
+    const navigate = (target: BusinessTab) => targets.push(target);
+    const targets: BusinessTab[] = [];
+
+    expect(handleMobileBack('pos', navigate)).toBe(true);
+    expect(targets).toEqual(['products']);
+  });
+
+  it('returns to products from categories and consumes the event', () => {
+    const navigate = (target: BusinessTab) => targets.push(target);
+    const targets: BusinessTab[] = [];
+
+    expect(handleMobileBack('categories', navigate)).toBe(true);
+    expect(targets).toEqual(['products']);
+  });
+
+  it('leaves the products back event to the operating system', () => {
+    expect(handleMobileBack('products', (target) => tabs.includes(target))).toBe(false);
   });
 });

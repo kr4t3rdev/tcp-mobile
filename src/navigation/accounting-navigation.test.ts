@@ -2,34 +2,32 @@ import { describe, expect, it } from 'vitest';
 import { BUSINESS_TABS } from './definitions';
 import type { BusinessTab } from './types';
 
-describe('accounting tab navigation contract', () => {
-  it('adds Contabilidad as a top-level business section', () => {
+describe('new tab navigation contract', () => {
+  it('defines seven business sections with the correct order', () => {
     expect(BUSINESS_TABS.map((tab) => tab.id)).toEqual([
-      'dashboard',
       'products',
-      'clients',
       'providers',
+      'clients',
       'warehouses',
-      'sales',
-      'accounting',
-      'profile',
+      'priceList',
+      'pos',
+      'categories',
     ]);
     expect(BUSINESS_TABS.map((tab) => tab.label)).toEqual([
-      'Resumen',
       'Productos',
-      'Clientes',
       'Proveedores',
+      'Clientes',
       'Almacenes',
-      'Ventas',
-      'Contabilidad',
-      'Perfil',
+      'Listado de Precio',
+      'Puntos de Venta',
+      'Categorias',
     ]);
   });
 
-  it('keeps accounting as a valid tab state for navigation consumers', () => {
-    const accountingTab: BusinessTab = 'accounting';
-
-    expect(accountingTab).toBe('accounting');
-    expect(BUSINESS_TABS.find((tab) => tab.id === accountingTab)?.symbol).toBe('banknote.fill');
+  it('validates each tab has a valid SF Symbol', () => {
+    for (const tab of BUSINESS_TABS) {
+      expect(tab.symbol).toMatch(/^[a-z0-9.]+$/);
+      expect(tab.symbol.length).toBeGreaterThan(0);
+    }
   });
 });

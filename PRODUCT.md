@@ -30,8 +30,8 @@ distinta, que no forma parte de este rediseño.
 
 ## Capabilities and Constraints
 
-- La entrega cubre Resumen, Productos, Clientes, Proveedores, Almacenes, Ventas, Contabilidad y Perfil/Ajustes para el usuario de negocio.
-- La navegación principal tiene ocho pestañas: Resumen, Productos, Clientes, Proveedores, Almacenes, Ventas, Contabilidad y Perfil/Ajustes.
+- La entrega cubre Productos, Proveedores, Clientes, Almacenes, Listado de Precio, Puntos de Venta y Categorias para el usuario de negocio.
+- La navegación principal tiene siete pestañas: Productos, Proveedores, Clientes, Almacenes, Listado de Precio, Puntos de Venta y Categorias.
 - Productos permite listar, buscar y consultar stock de productos del catálogo (solo lectura).
 - Clientes permite listar, buscar, crear, editar y eliminar clientes del tenant.
 - Proveedores permite listar, buscar, crear, editar y eliminar proveedores del tenant.
@@ -55,8 +55,10 @@ distinta, que no forma parte de este rediseño.
 - `src/ClientesSurface.tsx` contiene listado, busqueda, metricas y acciones CRUD de clientes.
 - `src/ProveedoresSurface.tsx` contiene listado, busqueda, metricas y acciones CRUD de proveedores.
 - `src/AlmacenesSurface.tsx` contiene listado, busqueda, metricas y acciones CRUD de almacenes.
-- `src/SalesSurface.tsx` contiene creacion, consulta, edicion y anulacion de ventas.
-- `src/navigation/definitions.ts` contiene las ocho pestañas de navegación.
+- `src/PriceListSurface.tsx` contiene el surface de listado de precios (proximamente).
+- `src/PosSurface.tsx` contiene el surface de puntos de venta (proximamente).
+- `src/CategoriesSurface.tsx` contiene el surface de categorias (proximamente).
+- `src/navigation/definitions.ts` contiene las siete pestañas de navegación.
 - No hay guia visual ni activos de marca adicionales confirmados; no se inventaran.
 
 ## Product Principles

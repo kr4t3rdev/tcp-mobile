@@ -17,7 +17,7 @@ function renderTabBar(ui: JSX.Element) {
 
 describe('TabBar', () => {
   it('renders every business tab with its label', () => {
-    const { getByText } = renderTabBar(<Probe active="dashboard" />);
+    const { getByText } = renderTabBar(<Probe active="products" />);
 
     for (const tab of BUSINESS_TABS) {
       expect(getByText(tab.label)).toBeOnTheScreen();
@@ -25,7 +25,7 @@ describe('TabBar', () => {
   });
 
   it('marks the active tab as selected for accessibility', () => {
-    const { getByRole } = renderTabBar(<Probe active="sales" />);
+    const { getByRole } = renderTabBar(<Probe active="providers" />);
 
     const selected = getByRole('tab', { selected: true });
     expect(selected).toBeOnTheScreen();
@@ -34,28 +34,28 @@ describe('TabBar', () => {
 
   it('invokes onSelect with the tab identifier when a tab is pressed', () => {
     const onSelect = vi.fn();
-    const { getByText } = renderTabBar(<Probe active="dashboard" onSelect={onSelect} />);
+    const { getByText } = renderTabBar(<Probe active="products" onSelect={onSelect} />);
 
-    fireEvent.press(getByText('Perfil'));
+    fireEvent.press(getByText('Categorias'));
 
-    expect(onSelect).toHaveBeenCalledWith('profile');
+    expect(onSelect).toHaveBeenCalledWith('categories');
   });
 
   it('renders a stable layout with and without Reduce Motion', () => {
     setReduceMotion(true);
-    const reduced = renderTabBar(<Probe active="dashboard" />);
-    expect(reduced.getByText('Resumen')).toBeOnTheScreen();
+    const reduced = renderTabBar(<Probe active="products" />);
+    expect(reduced.getByText('Productos')).toBeOnTheScreen();
 
     setReduceMotion(false);
-    const motion = renderTabBar(<Probe active="dashboard" />);
-    expect(motion.getByText('Resumen')).toBeOnTheScreen();
+    const motion = renderTabBar(<Probe active="products" />);
+    expect(motion.getByText('Productos')).toBeOnTheScreen();
   });
 
-  it('renders eight accessible tab targets with touch affordance', () => {
-    const { getAllByRole } = renderTabBar(<Probe active="dashboard" />);
+  it('renders seven accessible tab targets with touch affordance', () => {
+    const { getAllByRole } = renderTabBar(<Probe active="products" />);
 
     const tabs = getAllByRole('tab');
-    expect(tabs).toHaveLength(8);
+    expect(tabs).toHaveLength(7);
     for (const tab of tabs) {
       expect(tab.props.hitSlop).toBeDefined();
     }

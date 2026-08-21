@@ -1,6 +1,6 @@
 import type { SFSymbol } from 'expo-symbols';
 
-export type BusinessTab = 'dashboard' | 'products' | 'clients' | 'providers' | 'warehouses' | 'sales' | 'accounting' | 'profile';
+export type BusinessTab = 'products' | 'providers' | 'clients' | 'warehouses' | 'priceList' | 'pos' | 'categories';
 
 export interface BusinessTabDefinition {
   id: BusinessTab;
