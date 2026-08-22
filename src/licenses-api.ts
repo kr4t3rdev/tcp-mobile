@@ -1,3 +1,10 @@
+import { Configuration } from '../sdks/mobile-v1/typescript/src/runtime';
+import type { FetchAPI } from '../sdks/mobile-v1/typescript/src/runtime';
+import { AdminApi } from '../sdks/mobile-v1/typescript/src/apis/AdminApi';
+import type { AdminLicenseItem } from '../sdks/mobile-v1/typescript/src/models/AdminLicenseItem';
+import { normalizeBasePath } from './sdk-client';
+import { isUnauthorizedResponse, type UnauthorizedHandler } from './business-api';
+
 export interface Licencia {
   licenciaId: string;
   tenantId: string;
@@ -17,24 +24,53 @@ export interface LicenciasResult { items: Licencia[]; total: number; }
 
 export interface LicenciasApiClient {
   list(): Promise<LicenciasResult>;
-  getById(id: string): Promise<Licencia>;
-  create(params: { tenantId: string; planId: string; fechaInicio: string; fechaFin: string }): Promise<Licencia>;
-  update(id: string, params: { estado?: string; fechaFin?: string }): Promise<Licencia>;
-  remove(id: string): Promise<void>;
 }
 
-export function createLicenciasApiClient(baseUrl: string, getToken: () => Promise<string>): LicenciasApiClient {
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    return response.json() as Promise<T>;
-  }
+function mapLicencia(raw: AdminLicenseItem): Licencia {
   return {
-    async list() { const data = await request<{ items?: Licencia[] }>('/api/mobile/licenses'); return { items: data.items ?? [], total: (data.items ?? []).length }; },
-    async getById(id) { return request<Licencia>(`/api/mobile/licenses/${id}`); },
-    async create(params) { return request<Licencia>('/api/mobile/licenses', { method: 'POST', body: JSON.stringify(params) }); },
-    async update(id, params) { return request<Licencia>(`/api/mobile/licenses/${id}`, { method: 'PUT', body: JSON.stringify(params) }); },
-    async remove(id) { await request(`/api/mobile/licenses/${id}`, { method: 'DELETE' }); },
+    licenciaId: raw.tenantLicenseId,
+    tenantId: raw.tenantId ?? '',
+    planId: raw.planId ?? '',
+    estado: raw.activa ? 'ACTIVA' : 'SUSPENDIDA',
+    fechaInicio: raw.inicio ?? '',
+    fechaFin: raw.expiracion ?? '',
+    usuariosMax: raw.maxUsuarios ?? 0,
+    usuariosActivos: 0,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
+
+/**
+ * @description Creates the licenses client bound to the real mobile admin license routes.
+ * @param {string} baseUrl - API origin.
+ * @param {() => string | null} getAccessToken - In-memory access-token provider.
+ * @param {FetchAPI} fetchApi - Optional injectable fetch for tests.
+ * @param {UnauthorizedHandler} onUnauthorized - Called for generated 401/403 responses.
+ * @returns {LicenciasApiClient} Licenses backed by /api/mobile/v1/admin/licenses.
+ */
+export function createGeneratedLicensesApi(
+  baseUrl: string,
+  getAccessToken: () => string | null,
+  fetchApi?: FetchAPI,
+  onUnauthorized?: UnauthorizedHandler,
+): LicenciasApiClient {
+  const api = new AdminApi(new Configuration({
+    basePath: normalizeBasePath(baseUrl),
+    accessToken: () => getAccessToken() ?? '',
+    fetchApi,
+  }));
+
+  return {
+    async list() {
+      try {
+        const response = await api.mobileGetAdminLicenses();
+        const items = (response.licencias ?? []).map(mapLicencia);
+        return { items, total: response.total ?? items.length };
+      } catch (error) {
+        if (isUnauthorizedResponse(error)) await onUnauthorized?.();
+        throw error;
+      }
+    },
   };
 }

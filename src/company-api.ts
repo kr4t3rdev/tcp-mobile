@@ -1,16 +1,13 @@
+import { createHttpClient, type HttpClient } from './http-client';
+
 export interface MiEmpresa {
-  empresaId: string;
-  nombre: string;
+  nombre?: string;
   razonSocial?: string;
   rfc?: string;
   direccion?: string;
   telefono?: string;
   email?: string;
-  logo?: string;
   monedaPrincipal?: string;
-  timezone?: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface MiEmpresaApiClient {
@@ -18,15 +15,28 @@ export interface MiEmpresaApiClient {
   update(params: { nombre?: string; razonSocial?: string; rfc?: string; direccion?: string; telefono?: string; email?: string; monedaPrincipal?: string }): Promise<MiEmpresa>;
 }
 
-export function createMiEmpresaApiClient(baseUrl: string, getToken: () => Promise<string>): MiEmpresaApiClient {
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    return response.json() as Promise<T>;
-  }
+type FetchLike = typeof fetch;
+
+/**
+ * @description Creates the company client bound to the real /api/mi-empresa routes.
+ * @param {string} baseUrl - API origin.
+ * @param {() => Promise<string>} getToken - Bearer token provider.
+ * @param {FetchLike} fetchApi - Optional injectable fetch for tests.
+ * @returns {MiEmpresaApiClient} Company read/update backed by GET+PUT /api/mi-empresa.
+ */
+export function createCompanyApiClient(
+  baseUrl: string,
+  getToken: () => Promise<string>,
+  fetchApi?: FetchLike,
+): MiEmpresaApiClient {
+  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi });
+
   return {
-    async get() { return request<MiEmpresa>('/api/mobile/company'); },
-    async update(params) { return request<MiEmpresa>('/api/mobile/company', { method: 'PUT', body: JSON.stringify(params) }); },
+    async get() {
+      return http.get<MiEmpresa>('/api/mi-empresa');
+    },
+    async update(params) {
+      return http.put<MiEmpresa>('/api/mi-empresa', params);
+    },
   };
 }
