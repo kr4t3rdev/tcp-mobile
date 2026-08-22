@@ -17,6 +17,8 @@ export interface ThemeColors {
   tint: string;
   onTint: string;
   destructive: string;
+  success: string;
+  warning: string;
   placeholder: string;
 }
 

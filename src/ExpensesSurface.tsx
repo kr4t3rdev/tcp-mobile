@@ -73,7 +73,7 @@ const GastoRow = memo(function GastoRow({ gasto }: { gasto: Gasto }): JSX.Elemen
     <View accessible accessibilityLabel={`Gasto ${gasto.conceptoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{gasto.conceptoNombre ?? 'Sin concepto'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{gasto.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{gasto.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Monto: ${gasto.monto}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Fecha: {gasto.fecha}</Text>

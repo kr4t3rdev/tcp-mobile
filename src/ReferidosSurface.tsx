@@ -67,7 +67,7 @@ const ReferidoRow = memo(function ReferidoRow({ referido }: { referido: Referido
     <View accessible accessibilityLabel={`Referido ${referido.clienteNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{referido.clienteNombre ?? 'Sin cliente'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{referido.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{referido.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Referido por: {referido.referidoPor}</Text>
       {referido.recompensa ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Recompensa: ${referido.recompensa}</Text> : null}
@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

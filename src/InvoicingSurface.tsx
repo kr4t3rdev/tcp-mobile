@@ -69,7 +69,7 @@ const FacturaRow = memo(function FacturaRow({ factura }: { factura: Factura }): 
     <View accessible accessibilityLabel={`Factura ${factura.facturaId}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{factura.cliente?.nombre ?? 'Sin cliente'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{factura.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{factura.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Monto: ${factura.monto}</Text>
       {factura.fechaVencimiento ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Vence: {factura.fechaVencimiento}</Text> : null}

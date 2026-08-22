@@ -77,7 +77,7 @@ const EmpleadoRow = memo(function EmpleadoRow({ empleado }: { empleado: Empleado
     <View accessible accessibilityLabel={`Empleado ${empleado.nombre} ${empleado.apellido}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{empleado.nombre} {empleado.apellido}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{empleado.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{empleado.estado}</Text></View>
       </View>
       {empleado.cargo ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Cargo: {empleado.cargo}</Text> : null}
       {empleado.telefono ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Tel: {empleado.telefono}</Text> : null}

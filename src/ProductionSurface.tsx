@@ -70,7 +70,7 @@ const ProduccionRow = memo(function ProduccionRow({ produccion }: { produccion: 
     <View accessible accessibilityLabel={`Producción ${produccion.productoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{produccion.productoNombre ?? 'Sin producto'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{produccion.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{produccion.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Producido: {produccion.cantidadProducida} / Planeado: {produccion.cantidadPlaneada}</Text>
       <View style={styles.progressBar}>

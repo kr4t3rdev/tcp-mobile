@@ -60,12 +60,12 @@ export function AdvancesSurface({ api }: AdvancesSurfaceProps): JSX.Element {
 
 const AnticipoRow = memo(function AnticipoRow({ anticipo }: { anticipo: Anticipo }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = anticipo.estado === 'EJECUTADO' ? '#34c759' : anticipo.estado === 'RESERVADO' ? '#ff9500' : '#ff3b30';
+  const statusColor = anticipo.estado === 'EJECUTADO' ? theme.colors.success : anticipo.estado === 'RESERVADO' ? theme.colors.warning : theme.colors.destructive;
   return (
     <View accessible accessibilityLabel={`Anticipo ${anticipo.tipo ?? ''}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{anticipo.tipo ?? 'Anticipo'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{anticipo.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{anticipo.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Monto: ${anticipo.monto}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Disponible: ${anticipo.saldoDisponible ?? 0}</Text>
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

@@ -69,7 +69,7 @@ const NominaRow = memo(function NominaRow({ item }: { item: NominaItem }): JSX.E
     <View accessible accessibilityLabel={`Nómina ${item.empleadoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{item.empleadoNombre ?? 'Sin nombre'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{item.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{item.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Periodo: {item.periodo}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Base: ${item.salarioBase} | Neto: ${item.neto}</Text>

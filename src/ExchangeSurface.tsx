@@ -78,7 +78,7 @@ const MonedaRow = memo(function MonedaRow({ moneda }: { moneda: Moneda }): JSX.E
     <View accessible accessibilityLabel={`Moneda ${moneda.nombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{moneda.simbolo} {moneda.nombre}</Text>
-        {moneda.esPrincipal ? <View style={[styles.badge, { backgroundColor: '#007aff' }]}><Text style={styles.badgeText}>Principal</Text></View> : null}
+        {moneda.esPrincipal ? <View style={[styles.badge, { backgroundColor: theme.colors.tint }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>Principal</Text></View> : null}
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Código: {moneda.codigo}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Tasa: {moneda.tasaCambio}</Text>
@@ -94,7 +94,8 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   form: { gap: 12 },
   result: { marginTop: 12, gap: 4 },

@@ -69,7 +69,7 @@ const AsistenciaRow = memo(function AsistenciaRow({ asistencia }: { asistencia: 
     <View accessible accessibilityLabel={`Asistencia ${asistencia.empleadoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{asistencia.empleadoNombre ?? 'Sin nombre'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{asistencia.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{asistencia.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Entrada: {asistencia.horaEntrada}</Text>
       {asistencia.horaSalida ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Salida: {asistencia.horaSalida}</Text> : null}

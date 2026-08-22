@@ -9,7 +9,6 @@ interface UsuariosSurfaceProps {
   onBack?: () => void;
 }
 
-const ROLE_COLORS: Record<string, string> = { admin: '#ff3b30', manager: '#007aff', dependiente: '#34c759', economico: '#ff9500' };
 
 export function UsuariosSurface({ api }: UsuariosSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -62,12 +61,12 @@ export function UsuariosSurface({ api }: UsuariosSurfaceProps): JSX.Element {
 
 const UsuarioRow = memo(function UsuarioRow({ usuario }: { usuario: Usuario }): JSX.Element {
   const { theme } = useAppearance();
-  const roleColor = ROLE_COLORS[usuario.role] ?? '#8e8e93';
+  const roleColor = usuario.role === 'admin' ? theme.colors.destructive : usuario.role === 'manager' ? theme.colors.tint : usuario.role === 'dependiente' ? theme.colors.success : theme.colors.warning;
   return (
     <View accessible accessibilityLabel={`Usuario ${usuario.nombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{usuario.nombre}</Text>
-        <View style={[styles.badge, { backgroundColor: roleColor }]}><Text style={styles.badgeText}>{usuario.role}</Text></View>
+        <View style={[styles.badge, { backgroundColor: roleColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{usuario.role}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>{usuario.email}</Text>
       {usuario.ultimoAcceso ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Último acceso: {usuario.ultimoAcceso}</Text> : null}
@@ -83,6 +82,7 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

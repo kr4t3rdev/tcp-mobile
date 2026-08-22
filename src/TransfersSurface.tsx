@@ -147,7 +147,7 @@ export const TransferRow = memo(function TransferRow({ transfer, onCancel, isDel
             {transfer.numeroTransferencia ?? 'Sin número'}
           </Text>
           <View style={[styles.badge, { backgroundColor: statusColor }]}>
-            <Text style={styles.badgeText}>{transfer.estado}</Text>
+            <Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{transfer.estado}</Text>
           </View>
         </View>
         {transfer.estado === 'PENDIENTE' ? (

@@ -65,7 +65,7 @@ const ContratoRow = memo(function ContratoRow({ contrato }: { contrato: Contrato
     <View accessible accessibilityLabel={`Contrato ${contrato.titulo}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{contrato.titulo}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{contrato.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{contrato.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Cliente: {contrato.cliente?.nombre ?? '-'}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Monto: ${contrato.monto}</Text>

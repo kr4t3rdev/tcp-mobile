@@ -75,7 +75,7 @@ const CompraRow = memo(function CompraRow({ compra, onDelete, isDeleting }: { co
       <View style={styles.rowHeader}>
         <View style={styles.rowInfo}>
           <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{compra.producto?.nombre ?? 'Sin producto'}</Text>
-          <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{compra.estado}</Text></View>
+          <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{compra.estado}</Text></View>
         </View>
         {compra.estado === 'PENDIENTE' ? <AppButton label={isDeleting ? '...' : 'Eliminar'} onPress={onDelete} variant="destructive" disabled={isDeleting} /> : null}
       </View>

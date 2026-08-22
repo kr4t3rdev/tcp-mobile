@@ -60,12 +60,12 @@ export function PlanesSurface({ api }: PlanesSurfaceProps): JSX.Element {
 
 const PlanRow = memo(function PlanRow({ plan }: { plan: Plan }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = plan.estado === 'ACTIVO' ? '#34c759' : '#8e8e93';
+  const statusColor = plan.estado === 'ACTIVO' ? theme.colors.success : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Plan ${plan.nombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{plan.nombre}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{plan.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{plan.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Precio: ${plan.precio}/{plan.moneda}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Usuarios: {plan.usuariosMax} | Almacenes: {plan.almacenMax}</Text>
@@ -91,7 +91,8 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   features: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   featureTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },

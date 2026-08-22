@@ -63,7 +63,7 @@ const ConceptoRow = memo(function ConceptoRow({ concepto }: { concepto: Concepto
     <View accessible accessibilityLabel={`Concepto ${concepto.nombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{concepto.nombre}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{concepto.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{concepto.estado}</Text></View>
       </View>
       {concepto.categoria ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Categoría: {concepto.categoria}</Text> : null}
     </View>

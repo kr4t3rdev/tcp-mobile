@@ -60,12 +60,12 @@ export function BankAccountsSurface({ api }: BankAccountsSurfaceProps): JSX.Elem
 
 const CuentaRow = memo(function CuentaRow({ cuenta }: { cuenta: CuentaBancaria }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = cuenta.estado === 'ACTIVA' ? '#34c759' : '#8e8e93';
+  const statusColor = cuenta.estado === 'ACTIVA' ? theme.colors.success : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Cuenta ${cuenta.banco}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{cuenta.banco}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{cuenta.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{cuenta.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>#{cuenta.numero}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Saldo: ${cuenta.saldo} {cuenta.moneda ?? 'USD'}</Text>
@@ -81,6 +81,7 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

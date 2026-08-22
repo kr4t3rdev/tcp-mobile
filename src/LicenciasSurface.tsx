@@ -9,7 +9,6 @@ interface LicenciasSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { ACTIVA: '#34c759', SUSPENDIDA: '#ff9500', VENCIDA: '#ff3b30', REVOCADA: '#8e8e93' };
 
 export function LicenciasSurface({ api }: LicenciasSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -62,13 +61,13 @@ export function LicenciasSurface({ api }: LicenciasSurfaceProps): JSX.Element {
 
 const LicenciaRow = memo(function LicenciaRow({ licencia }: { licencia: Licencia }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[licencia.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = licencia.estado === 'ACTIVA' ? theme.colors.success : licencia.estado === 'SUSPENDIDA' ? theme.colors.warning : licencia.estado === 'VENCIDA' ? theme.colors.destructive : theme.colors.secondaryLabel;
   const uso = licencia.usuariosMax > 0 ? (licencia.usuariosActivos / licencia.usuariosMax) * 100 : 0;
   return (
     <View accessible accessibilityLabel={`Licencia ${licencia.tenantNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{licencia.tenantNombre ?? 'Sin tenant'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={styles.badgeText}>{licencia.estado}</Text></View>
+        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{licencia.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Plan: {licencia.planNombre ?? '-'}</Text>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Usuarios: {licencia.usuariosActivos}/{licencia.usuariosMax}</Text>
@@ -88,8 +87,9 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  progressBar: { height: 6, backgroundColor: '#e5e5ea', borderRadius: 3, overflow: 'hidden' },
+  progressBar: { height: 6, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3 },
 });
