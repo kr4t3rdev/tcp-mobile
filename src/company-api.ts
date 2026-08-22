@@ -1,4 +1,4 @@
-import { createHttpClient, type HttpClient } from './http-client';
+import { createHttpClient, type HttpClient, type HttpClientOptions } from './http-client';
 
 export interface MiEmpresa {
   nombre?: string;
@@ -28,8 +28,10 @@ export function createCompanyApiClient(
   baseUrl: string,
   getToken: () => Promise<string>,
   fetchApi?: FetchLike,
+  onUnauthorized?: () => void,
+  options?: Partial<Pick<HttpClientOptions, 'retry' | 'refreshOnUnauthorized'>>,
 ): MiEmpresaApiClient {
-  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi });
+  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized, ...options });
 
   return {
     async get() {

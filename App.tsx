@@ -101,19 +101,24 @@ function AppRoot(): JSX.Element {
     ? createGeneratedAdminApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const getTokenAsync = useCallback(async () => manager?.getAccessToken() ?? '', [manager]);
-  const categoriesApi = useMemo(() => manager && apiBaseUrl ? createCategoriesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const unitsApi = useMemo(() => manager && apiBaseUrl ? createUnitsApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const transfersApi = useMemo(() => manager && apiBaseUrl ? createTransfersApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const mermasApi = useMemo(() => manager && apiBaseUrl ? createMermasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const comprasApi = useMemo(() => manager && apiBaseUrl ? createComprasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const facturasApi = useMemo(() => manager && apiBaseUrl ? createFacturasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const ofertasApi = useMemo(() => manager && apiBaseUrl ? createOfertasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const serviciosApi = useMemo(() => manager && apiBaseUrl ? createServiciosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const contratosApi = useMemo(() => manager && apiBaseUrl ? createContratosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const empleadosApi = useMemo(() => manager && apiBaseUrl ? createEmpleadosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const asistenciaApi = useMemo(() => manager && apiBaseUrl ? createAsistenciaApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const vacacionesApi = useMemo(() => manager && apiBaseUrl ? createVacacionesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const nominaApi = useMemo(() => manager && apiBaseUrl ? createNominaApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const refreshOnUnauthorized = useCallback(async () => { await manager?.refresh(); }, [manager]);
+  const httpOptions = useMemo(() => ({
+    refreshOnUnauthorized,
+    retry: { maxAttempts: 3 },
+  }), [refreshOnUnauthorized]);
+  const categoriesApi = useMemo(() => manager && apiBaseUrl ? createCategoriesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const unitsApi = useMemo(() => manager && apiBaseUrl ? createUnitsApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const transfersApi = useMemo(() => manager && apiBaseUrl ? createTransfersApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const mermasApi = useMemo(() => manager && apiBaseUrl ? createMermasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const comprasApi = useMemo(() => manager && apiBaseUrl ? createComprasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const facturasApi = useMemo(() => manager && apiBaseUrl ? createFacturasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const ofertasApi = useMemo(() => manager && apiBaseUrl ? createOfertasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const serviciosApi = useMemo(() => manager && apiBaseUrl ? createServiciosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const contratosApi = useMemo(() => manager && apiBaseUrl ? createContratosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const empleadosApi = useMemo(() => manager && apiBaseUrl ? createEmpleadosApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const asistenciaApi = useMemo(() => manager && apiBaseUrl ? createAsistenciaApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const vacacionesApi = useMemo(() => manager && apiBaseUrl ? createVacacionesApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const nominaApi = useMemo(() => manager && apiBaseUrl ? createNominaApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const gastosApi = useMemo(() => manager && apiBaseUrl ? createGastosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const conceptosGastoApi = useMemo(() => manager && apiBaseUrl ? createConceptosGastoApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const produccionApi = useMemo(() => manager && apiBaseUrl ? createProduccionApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
@@ -122,11 +127,11 @@ function AppRoot(): JSX.Element {
   const accountsPayableApi = useMemo(() => manager && apiBaseUrl ? createCuentasXPagarApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
   const exchangeApi = useMemo(() => manager && apiBaseUrl ? createExchangeConverterApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const advancesApi = useMemo(() => manager && apiBaseUrl ? createAnticiposApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
-  const companyApi = useMemo(() => manager && apiBaseUrl ? createCompanyApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const companyApi = useMemo(() => manager && apiBaseUrl ? createCompanyApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const usersApi = useMemo(() => manager && apiBaseUrl ? createGeneratedUsersApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const referralsApi = useMemo(() => manager && apiBaseUrl ? createReferidosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const licensesApi = useMemo(() => manager && apiBaseUrl ? createGeneratedLicensesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
-  const plansApi = useMemo(() => manager && apiBaseUrl ? createPlanesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const plansApi = useMemo(() => manager && apiBaseUrl ? createPlanesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const dashboardApi = useMemo(() => manager && apiBaseUrl ? createGeneratedDashboardApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const handleLogout = useCallback(async () => {
     if (!manager) return;

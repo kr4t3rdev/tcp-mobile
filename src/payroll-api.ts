@@ -1,4 +1,4 @@
-import { createHttpClient, type HttpClient } from './http-client';
+import { createHttpClient, type HttpClient, type HttpClientOptions } from './http-client';
 
 export interface NominaItem {
   nominaId: string;
@@ -50,8 +50,9 @@ export function createNominaApiClient(
   getToken: () => Promise<string>,
   fetchApi?: FetchLike,
   onUnauthorized?: () => void,
+  options?: Partial<Pick<HttpClientOptions, 'retry' | 'refreshOnUnauthorized'>>,
 ): NominaApiClient {
-  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized });
+  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized, ...options });
   const root = '/api/empleados/nomina';
 
   return {
