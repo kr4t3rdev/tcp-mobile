@@ -68,14 +68,14 @@ export function providersApiClient(raw: {
 
 export function createGeneratedProvidersApi(
   baseUrl: string,
-  getToken: () => Promise<string>,
+  getAccessToken: () => string | null,
   onUnauthorized?: UnauthorizedHandler,
   _handleUnauthorized?: () => void,
   fetchApi?: FetchAPI,
 ): ProvidersApiClient {
   const api = new ProvidersApi(new Configuration({
     basePath: normalizeBasePath(baseUrl),
-    accessToken: async () => getToken(),
+    accessToken: () => getAccessToken() ?? '',
     fetchApi,
   }));
 

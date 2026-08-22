@@ -86,13 +86,13 @@ describe('SessionManager', () => {
 
   it('keeps explicit light and dark theme tokens in the native app', () => {
     const appSource = readFileSync(resolve(process.cwd(), 'App.tsx'), 'utf8');
+    const tokensSource = readFileSync(resolve(process.cwd(), 'src/theme/tokens.ts'), 'utf8');
 
-    expect(appSource).toContain('useColorScheme');
-    for (const palette of ['lightTheme', 'darkTheme']) {
-      expect(appSource).toContain(palette);
-    }
-    for (const token of ['background', 'text', 'border', 'error']) {
-      expect(appSource).toContain(token);
+    expect(appSource).toContain('useAppearance');
+    expect(tokensSource).toContain("scheme: 'light'");
+    expect(tokensSource).toContain("scheme: 'dark'");
+    for (const token of ['background', 'surface', 'label', 'tint', 'destructive']) {
+      expect(tokensSource).toContain(token);
     }
   });
 

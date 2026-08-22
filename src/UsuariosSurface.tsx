@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Usuario } from './users-api';
+import type { Usuario, UsuariosApiClient } from './users-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface UsuariosSurfaceProps {
-  api: { list(): Promise<{ items: Usuario[] }>; remove(id: string): Promise<void> };
+  api: UsuariosApiClient;
   onBack?: () => void;
 }
 

@@ -3,24 +3,20 @@ import { BUSINESS_TABS } from './definitions';
 import type { BusinessTab } from './types';
 
 describe('new tab navigation contract', () => {
-  it('defines seven business sections with the correct order', () => {
+  it('defines five business sections with the correct order', () => {
     expect(BUSINESS_TABS.map((tab) => tab.id)).toEqual([
-      'products',
-      'providers',
-      'clients',
-      'warehouses',
-      'priceList',
-      'pos',
-      'categories',
+      'dashboard',
+      'gestion',
+      'acciones',
+      'contabilidad',
+      'configuracion',
     ]);
     expect(BUSINESS_TABS.map((tab) => tab.label)).toEqual([
-      'Productos',
-      'Proveedores',
-      'Clientes',
-      'Almacenes',
-      'Listado de Precio',
-      'Puntos de Venta',
-      'Categorias',
+      'Dashboard',
+      'Gestión',
+      'Acciones',
+      'Contabilidad',
+      'Config',
     ]);
   });
 

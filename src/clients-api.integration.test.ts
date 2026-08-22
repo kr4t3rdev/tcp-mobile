@@ -14,7 +14,7 @@ describe('clients-api integration', () => {
     it('creates a working API client', () => {
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -40,7 +40,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -62,7 +62,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -83,7 +83,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -108,7 +108,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -134,7 +134,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -156,7 +156,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -177,7 +177,7 @@ describe('clients-api integration', () => {
     it('propagates errors from SDK', async () => {
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         undefined,
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -193,7 +193,7 @@ describe('clients-api integration', () => {
 
       const api = createGeneratedClientsApi(
         'http://localhost:3000',
-        createMockTokenProvider(),
+        () => 'test-token',
         () => { unauthorizedCalled = true; },
         undefined,
         mockFetch as unknown as FetchAPI,
@@ -220,7 +220,7 @@ describe('clients-api integration', () => {
       };
 
       const wrapped = clientsApiClient(mockApi);
-      const result = await wrapped.list();
+      const result = await wrapped.list() as unknown as { items: unknown[]; total: number };
 
       expect(result.items).toHaveLength(2);
       expect(result.total).toBe(2);

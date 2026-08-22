@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { createGeneratedProvidersApi, providersApiClient } from './providers-api';
-import { createMockFetch, createMockTokenProvider, type MockFetch } from './api-test-harness';
+import { createMockFetch, type MockFetch } from './api-test-harness';
 import type { FetchAPI } from '../sdks/mobile-v1/typescript/src/runtime';
 
 describe('providers-api integration', () => {
@@ -13,7 +13,7 @@ describe('providers-api integration', () => {
   function makeApi(onUnauthorized?: () => void) {
     return createGeneratedProvidersApi(
       'http://localhost:3000',
-      createMockTokenProvider(),
+      () => 'test-token',
       onUnauthorized,
       undefined,
       mockFetch as unknown as FetchAPI,

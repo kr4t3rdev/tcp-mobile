@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type JSX } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Warehouse } from '../sdks/mobile-v1/typescript/src/models/Warehouse';
 import type { WarehousesApiClient } from './warehouses-api';
@@ -41,13 +41,13 @@ export function AlmacenesSurface({ api, onEdit, onNew }: AlmacenesSurfaceProps):
     void loadWarehouses();
   }, [loadWarehouses]);
 
-  const filtered = warehouses.filter((w) => {
+  const filtered = useMemo(() => warehouses.filter((w) => {
     if (!search.trim()) return true;
     const term = search.toLowerCase();
     return (
       (w.nombre?.toLowerCase().includes(term))
     );
-  });
+  }), [warehouses, search]);
 
   const handleDelete = useCallback(async (id: string) => {
     setDeletingId(id);
@@ -120,7 +120,7 @@ interface WarehouseRowProps {
  * @param {WarehouseRowProps} props - Warehouse data and callbacks.
  * @returns {JSX.Element} Warehouse row with name and action buttons.
  */
-function WarehouseRow({ warehouse, onEdit, onDelete, isDeleting }: WarehouseRowProps): JSX.Element {
+export const WarehouseRow = memo(function WarehouseRow({ warehouse, onEdit, onDelete, isDeleting }: WarehouseRowProps): JSX.Element {
   const { theme } = useAppearance();
 
   return (
@@ -141,7 +141,7 @@ function WarehouseRow({ warehouse, onEdit, onDelete, isDeleting }: WarehouseRowP
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8, marginBottom: 12 },

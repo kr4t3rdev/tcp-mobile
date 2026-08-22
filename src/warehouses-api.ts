@@ -68,14 +68,14 @@ export function warehousesApiClient(raw: {
 
 export function createGeneratedWarehousesApi(
   baseUrl: string,
-  getToken: () => Promise<string>,
+  getAccessToken: () => string | null,
   onUnauthorized?: UnauthorizedHandler,
   _handleUnauthorized?: () => void,
   fetchApi?: FetchAPI,
 ): WarehousesApiClient {
   const api = new WarehousesApi(new Configuration({
     basePath: normalizeBasePath(baseUrl),
-    accessToken: async () => getToken(),
+    accessToken: () => getAccessToken() ?? '',
     fetchApi,
   }));
 

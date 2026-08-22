@@ -31,19 +31,11 @@ function mapAnticipo(raw: RawAdvance): Anticipo {
 }
 
 /**
- * @description Creates the advances client bound to the real mobile accounting advance routes.
- * @param {string} baseUrl - API origin.
- * @param {() => Promise<string>} getToken - Bearer token provider.
- * @param {FetchAPI} fetchApi - Optional injectable fetch for tests.
- * @returns {AnticiposApiClient} Advances backed by /api/mobile/v1/accounting/advances.
+ * @description Adapts an existing accounting advances client to the Anticipos surface contract.
+ * @param {AccountingAdvancesApiClient} api - Raw SDK-backed advances client.
+ * @returns {AnticiposApiClient} Normalized client mapping {anticipos}/{anticipo} envelopes.
  */
-export function createAnticiposApiClient(
-  baseUrl: string,
-  getAccessToken: () => string | null,
-  fetchApi?: FetchAPI,
-): AnticiposApiClient {
-  const api: AccountingAdvancesApiClient = createGeneratedAccountingAdvancesApi(baseUrl, getAccessToken, fetchApi);
-
+export function anticiposFromAccountingClient(api: AccountingAdvancesApiClient): AnticiposApiClient {
   return {
     async list() {
       const response = await api.listAdvances();
@@ -71,3 +63,20 @@ export function createAnticiposApiClient(
 }
 
 type RawAccount = Record<string, unknown>;
+
+/**
+ * @description Creates the advances client bound to the real mobile accounting advance routes.
+ * @param {string} baseUrl - API origin.
+ * @param {() => string | null} getAccessToken - In-memory access-token provider.
+ * @param {FetchAPI} fetchApi - Optional injectable fetch for tests.
+ * @returns {AnticiposApiClient} Advances backed by /api/mobile/v1/accounting/advances.
+ */
+export function createAnticiposApiClient(
+  baseUrl: string,
+  getAccessToken: () => string | null,
+  fetchApi?: FetchAPI,
+): AnticiposApiClient {
+  return anticiposFromAccountingClient(
+    createGeneratedAccountingAdvancesApi(baseUrl, getAccessToken, fetchApi),
+  );
+}

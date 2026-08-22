@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Licencia } from './licenses-api';
+import type { Licencia, LicenciasApiClient } from './licenses-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface LicenciasSurfaceProps {
-  api: { list(): Promise<{ items: Licencia[] }>; remove(id: string): Promise<void> };
+  api: LicenciasApiClient;
   onBack?: () => void;
 }
 

@@ -17,11 +17,13 @@ describe('Expo Metro boundary', () => {
     expect(config).toContain('config.resolver.nodeModulesPaths');
   });
 
-  it('imports the appearance hook from React Native', () => {
+  it('hosts the appearance provider and consumes the theme', () => {
     const app = readFileSync(appPath, 'utf8');
 
-    expect(app).toContain("useColorScheme } from 'react-native'");
-    expect(app).not.toContain("useColorScheme, useEffect");
+    expect(app).toContain('AppearanceProvider');
+    expect(app).toContain('createSecureAppearanceStorage');
+    expect(app).toContain('useAppearance');
+    expect(app).not.toContain("useColorScheme } from 'react-native'");
   });
 
   it('wires unauthorized data responses to local session expiry', () => {
@@ -29,13 +31,16 @@ describe('Expo Metro boundary', () => {
     expect(app).toContain('createGeneratedBusinessApi');
     expect(app).toContain('clearLocalSession');
     expect(app).toContain("setStatus('signed-out')");
+    expect(app).toContain('BusinessShell');
   });
 
-  it('keeps the business dashboard safe-area and theme-token guarded', () => {
+  it('keeps the business dashboard themed through the appearance provider', () => {
     const dashboard = readFileSync(dashboardPath, 'utf8');
-    expect(dashboard).toContain('SafeAreaView');
-    expect(dashboard).toContain('useColorScheme');
-    expect(dashboard).toContain('darkTheme');
+    expect(dashboard).toContain("from './theme'");
+    expect(dashboard).toContain('Screen');
+    expect(dashboard).not.toContain('useColorScheme');
+    expect(dashboard).not.toContain('darkTheme');
+    expect(dashboard).not.toContain('SafeAreaView');
     expect(dashboard).not.toContain('Todas las ubicaciones');
     expect(dashboard).not.toContain('Costo');
   });

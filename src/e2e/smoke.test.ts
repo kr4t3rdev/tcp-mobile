@@ -39,12 +39,7 @@ describe.skipIf(!BASE_URL || !EMAIL || !PASSWORD)('e2e smoke (staging)', () => {
   });
 
   it('fetches clients', async () => {
-    const api = createGeneratedClientsApi(
-      baseUrl,
-      async () => accessToken as string,
-      undefined,
-      undefined,
-    );
+    const api = createGeneratedClientsApi(baseUrl, getAccessToken);
     const clients = await api.list();
 
     expect(clients.items !== undefined).toBe(true);

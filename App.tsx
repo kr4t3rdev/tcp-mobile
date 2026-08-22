@@ -13,6 +13,33 @@ import { createGeneratedProductsApi } from './src/products-api';
 import { createGeneratedClientsApi } from './src/clients-api';
 import { createGeneratedProvidersApi } from './src/providers-api';
 import { createGeneratedWarehousesApi } from './src/warehouses-api';
+import { createCategoriesApiClient } from './src/categories-api';
+import { createUnitsApiClient } from './src/units-api';
+import { createTransfersApiClient } from './src/transfers-api';
+import { createMermasApiClient } from './src/mermas-api';
+import { createComprasApiClient } from './src/purchases-api';
+import { createFacturasApiClient } from './src/invoicing-api';
+import { createOfertasApiClient } from './src/offers-api';
+import { createServiciosApiClient } from './src/services-api';
+import { createContratosApiClient } from './src/contracts-api';
+import { createEmpleadosApiClient } from './src/employees-api';
+import { createAsistenciaApiClient } from './src/attendance-api';
+import { createVacacionesApiClient } from './src/vacations-api';
+import { createNominaApiClient } from './src/payroll-api';
+import { createGastosApiClient } from './src/expenses-api';
+import { createConceptosGastoApiClient } from './src/expense-concepts-api';
+import { createProduccionApiClient } from './src/production-api';
+import { createCuentasBancariasApiClient } from './src/bank-accounts-api';
+import { createCuentasXCobrarApiClient } from './src/accounts-receivable-api';
+import { createCuentasXPagarApiClient } from './src/accounts-payable-api';
+import { createExchangeConverterApiClient } from './src/exchange-converter-api';
+import { createAnticiposApiClient } from './src/advances-api';
+import { createCompanyApiClient } from './src/company-api';
+import { createGeneratedUsersApi } from './src/users-api';
+import { createReferidosApiClient } from './src/referrals-api';
+import { createGeneratedLicensesApi } from './src/licenses-api';
+import { createPlanesApiClient } from './src/plans-api';
+import { createGeneratedDashboardApi } from './src/dashboard-api';
 import { createAccountingClients } from './src/accounting-clients';
 import { AppButton } from './src/components';
 import { AppearanceProvider, createSecureAppearanceStorage, useAppearance } from './src/theme';
@@ -73,6 +100,34 @@ function AppRoot(): JSX.Element {
   const adminApi = useMemo(() => manager && apiBaseUrl
     ? createGeneratedAdminApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
+  const getTokenAsync = useCallback(async () => manager?.getAccessToken() ?? '', [manager]);
+  const categoriesApi = useMemo(() => manager && apiBaseUrl ? createCategoriesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const unitsApi = useMemo(() => manager && apiBaseUrl ? createUnitsApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const transfersApi = useMemo(() => manager && apiBaseUrl ? createTransfersApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const mermasApi = useMemo(() => manager && apiBaseUrl ? createMermasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const comprasApi = useMemo(() => manager && apiBaseUrl ? createComprasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const facturasApi = useMemo(() => manager && apiBaseUrl ? createFacturasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const ofertasApi = useMemo(() => manager && apiBaseUrl ? createOfertasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const serviciosApi = useMemo(() => manager && apiBaseUrl ? createServiciosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const contratosApi = useMemo(() => manager && apiBaseUrl ? createContratosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const empleadosApi = useMemo(() => manager && apiBaseUrl ? createEmpleadosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const asistenciaApi = useMemo(() => manager && apiBaseUrl ? createAsistenciaApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const vacacionesApi = useMemo(() => manager && apiBaseUrl ? createVacacionesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const nominaApi = useMemo(() => manager && apiBaseUrl ? createNominaApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const gastosApi = useMemo(() => manager && apiBaseUrl ? createGastosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const conceptosGastoApi = useMemo(() => manager && apiBaseUrl ? createConceptosGastoApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const produccionApi = useMemo(() => manager && apiBaseUrl ? createProduccionApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const bankAccountsApi = useMemo(() => manager && apiBaseUrl ? createCuentasBancariasApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
+  const accountsReceivableApi = useMemo(() => manager && apiBaseUrl ? createCuentasXCobrarApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
+  const accountsPayableApi = useMemo(() => manager && apiBaseUrl ? createCuentasXPagarApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
+  const exchangeApi = useMemo(() => manager && apiBaseUrl ? createExchangeConverterApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const advancesApi = useMemo(() => manager && apiBaseUrl ? createAnticiposApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
+  const companyApi = useMemo(() => manager && apiBaseUrl ? createCompanyApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const usersApi = useMemo(() => manager && apiBaseUrl ? createGeneratedUsersApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
+  const referralsApi = useMemo(() => manager && apiBaseUrl ? createReferidosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const licensesApi = useMemo(() => manager && apiBaseUrl ? createGeneratedLicensesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
+  const plansApi = useMemo(() => manager && apiBaseUrl ? createPlanesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const dashboardApi = useMemo(() => manager && apiBaseUrl ? createGeneratedDashboardApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const handleLogout = useCallback(async () => {
     if (!manager) return;
     await manager.logout();
@@ -103,18 +158,48 @@ function AppRoot(): JSX.Element {
 
   if (status === 'loading') return <StatusScreen message="Cargando sesión…" />;
   if (status === 'error') return <StatusScreen message={message} />;
-  if (status === 'signed-in' && currentUser && businessApi && salesApi && productsApi && clientsApi && providersApi && warehousesApi && adminApi && accountingClients) {
+  if (status === 'signed-in' && currentUser && businessApi && salesApi && productsApi && clientsApi && providersApi && warehousesApi && adminApi && accountingClients
+    && categoriesApi && unitsApi && transfersApi && mermasApi && comprasApi && facturasApi && ofertasApi && serviciosApi && contratosApi
+    && empleadosApi && asistenciaApi && vacacionesApi && nominaApi && gastosApi && conceptosGastoApi && produccionApi
+    && bankAccountsApi && accountsReceivableApi && accountsPayableApi && exchangeApi && advancesApi
+    && companyApi && usersApi && referralsApi && licensesApi && plansApi && dashboardApi) {
     const isAdmin = currentUser.role === 'admin' && !currentUser.tenantId;
     if (isAdmin) return <AdminPanel api={adminApi} onLogout={() => void handleLogout()} />;
     return (
       <BusinessShell
-        accountingClients={accountingClients}
         businessApi={businessApi}
         salesApi={salesApi}
         productsApi={productsApi}
         clientsApi={clientsApi}
         providersApi={providersApi}
         warehousesApi={warehousesApi}
+        categoriesApi={categoriesApi}
+        unitsApi={unitsApi}
+        transfersApi={transfersApi}
+        mermasApi={mermasApi}
+        comprasApi={comprasApi}
+        facturasApi={facturasApi}
+        ofertasApi={ofertasApi}
+        serviciosApi={serviciosApi}
+        contratosApi={contratosApi}
+        empleadosApi={empleadosApi}
+        asistenciaApi={asistenciaApi}
+        vacacionesApi={vacacionesApi}
+        nominaApi={nominaApi}
+        gastosApi={gastosApi}
+        conceptosGastoApi={conceptosGastoApi}
+        produccionApi={produccionApi}
+        bankAccountsApi={bankAccountsApi}
+        accountsReceivableApi={accountsReceivableApi}
+        accountsPayableApi={accountsPayableApi}
+        exchangeApi={exchangeApi}
+        advancesApi={advancesApi}
+        companyApi={companyApi}
+        usersApi={usersApi}
+        referralsApi={referralsApi}
+        licensesApi={licensesApi}
+        plansApi={plansApi}
+        dashboardApi={dashboardApi}
         user={currentUser}
         onLogout={() => void handleLogout()}
       />

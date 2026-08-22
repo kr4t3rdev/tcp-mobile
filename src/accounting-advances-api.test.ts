@@ -16,12 +16,12 @@ describe('generated accounting advances API adapter', () => {
     const api = createGeneratedAccountingAdvancesApi('https://example.test', () => 'access-token', fetchApi);
 
     await api.listAdvances();
-    await api.listAvailableAdvances({ contexto: 'venta', clienteId: 'client-1', moneda: 'USD', estado: true });
+    await api.listAvailableAdvances({ contexto: 'compra', clienteId: 'client-1', moneda: 'USD', estado: true });
     await api.getAdvance('advance-1');
 
     expect(requests).toEqual([
       'https://example.test/api/mobile/v1/accounting/advances',
-      'https://example.test/api/mobile/v1/accounting/advances/available?contexto=venta&clienteId=client-1&moneda=USD&estado=true',
+      'https://example.test/api/mobile/v1/accounting/advances/available?contexto=compra&clienteId=client-1&moneda=USD&estado=true',
       'https://example.test/api/mobile/v1/accounting/advances/advance-1',
     ]);
   });

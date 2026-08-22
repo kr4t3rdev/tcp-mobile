@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type JSX } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Provider } from '../sdks/mobile-v1/typescript/src/models/Provider';
 import type { ProvidersApiClient } from './providers-api';
@@ -41,7 +41,7 @@ export function ProveedoresSurface({ api, onEdit, onNew }: ProveedoresSurfacePro
     void loadProviders();
   }, [loadProviders]);
 
-  const filtered = providers.filter((p) => {
+  const filtered = useMemo(() => providers.filter((p) => {
     if (!search.trim()) return true;
     const term = search.toLowerCase();
     return (
@@ -50,7 +50,7 @@ export function ProveedoresSurface({ api, onEdit, onNew }: ProveedoresSurfacePro
       (p.direccion?.toLowerCase().includes(term)) ||
       (p.telefono?.toLowerCase().includes(term))
     );
-  });
+  }), [providers, search]);
 
   const handleDelete = useCallback(async (id: string) => {
     setDeletingId(id);
@@ -125,7 +125,7 @@ interface ProviderRowProps {
  * @param {ProviderRowProps} props - Provider data and callbacks.
  * @returns {JSX.Element} Provider row with name, info, and action buttons.
  */
-function ProviderRow({ provider, onEdit, onDelete, isDeleting }: ProviderRowProps): JSX.Element {
+export const ProviderRow = memo(function ProviderRow({ provider, onEdit, onDelete, isDeleting }: ProviderRowProps): JSX.Element {
   const { theme } = useAppearance();
 
   return (
@@ -166,7 +166,7 @@ function ProviderRow({ provider, onEdit, onDelete, isDeleting }: ProviderRowProp
       ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8, marginBottom: 12 },

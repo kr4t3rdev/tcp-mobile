@@ -1,4 +1,4 @@
-import type { Configuration } from '../sdks/mobile-v1/typescript/src/runtime';
+import { Configuration } from '../sdks/mobile-v1/typescript/src/runtime';
 
 export interface MockFetchCall {
   url: string;
@@ -22,7 +22,7 @@ export interface MockFetch {
 
 export function createMockFetch(defaultOptions: MockFetchOptions = {}): MockFetch {
   const calls: MockFetchCall[] = [];
-  let currentResponse = {
+  let currentResponse: { body: unknown; status: number; headers: Record<string, string> } = {
     body: defaultOptions.response ?? {},
     status: defaultOptions.status ?? 200,
     headers: defaultOptions.headers ?? { 'Content-Type': 'application/json' },

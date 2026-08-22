@@ -110,7 +110,6 @@ interface BusinessShellProps {
   dashboardApi: DashboardApiClient;
   user: AuthenticatedUser;
   onLogout: () => void;
-  onSelectAccountingModule?: (module: AccountingModule) => void;
   accountingClients?: AccountingClients;
 }
 
@@ -130,6 +129,13 @@ export function BusinessShell({
   ofertasApi,
   serviciosApi,
   contratosApi,
+  empleadosApi,
+  asistenciaApi,
+  vacacionesApi,
+  nominaApi,
+  gastosApi,
+  conceptosGastoApi,
+  produccionApi,
   bankAccountsApi,
   accountsReceivableApi,
   accountsPayableApi,
@@ -143,7 +149,6 @@ export function BusinessShell({
   dashboardApi,
   user,
   onLogout,
-  onSelectAccountingModule,
   accountingClients,
 }: BusinessShellProps): JSX.Element {
   const { theme } = useAppearance();

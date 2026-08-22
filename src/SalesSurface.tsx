@@ -1,36 +1,10 @@
 import { useCallback, useEffect, useState, type JSX } from 'react';
-import {
-  Button,
-  Alert,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  useColorScheme,
-} from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import type { GetSalesIdResponse, Sale } from '../sdks/mobile-v1/typescript/src';
 import type { SalesApiClient } from './sales-api';
 import { buildSaleCreateRequest, type SaleFormState } from './sales-validation';
-
-const lightTheme = {
-  background: '#ffffff',
-  text: '#1f2937',
-  muted: '#4b5563',
-  border: '#6b7280',
-  surface: '#f9fafb',
-};
-
-const darkTheme = {
-  background: '#111827',
-  text: '#f9fafb',
-  muted: '#d1d5db',
-  border: '#9ca3af',
-  surface: '#1f2937',
-};
+import { useAppearance } from './theme';
+import { AppButton, Screen, Section, TextField } from './components';
 
 interface SalesSurfaceProps {
   api: SalesApiClient;
@@ -46,11 +20,12 @@ const initialForm: SaleFormState = {
 };
 
 /**
- * @description Lists sales and creates a sale using the existing mobile API contract.
+ * @description Lists, creates, edits, and cancels sales using the existing mobile API contract.
  * @param {SalesSurfaceProps} props - Authenticated sales API adapter.
- * @returns {JSX.Element} Accessible sales surface.
+ * @returns {JSX.Element} Accessible themed sales surface.
  */
 export function SalesSurface({ api, onNavigateToDashboard }: SalesSurfaceProps): JSX.Element {
+  const { theme } = useAppearance();
   const [sales, setSales] = useState<Sale[]>([]);
   const [form, setForm] = useState<SaleFormState>(initialForm);
   const [loading, setLoading] = useState(true);
@@ -63,8 +38,6 @@ export function SalesSurface({ api, onNavigateToDashboard }: SalesSurfaceProps):
   const [actionError, setActionError] = useState<string | null>(null);
   const [detail, setDetail] = useState<GetSalesIdResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
 
   const loadSales = useCallback(async () => {
     setLoading(true);
@@ -176,70 +149,54 @@ export function SalesSurface({ api, onNavigateToDashboard }: SalesSurfaceProps):
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.background, paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0 }]}>
-      <ScrollView contentContainerStyle={styles.content} accessibilityLabel="Ventas">
-        <View style={styles.headingRow}>
-          <Text style={[styles.title, { color: theme.text }]}>Ventas</Text>
-          {onNavigateToDashboard ? <Button title="Resumen" onPress={onNavigateToDashboard} accessibilityLabel="Abrir resumen" /> : null}
-        </View>
-        <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Crear venta</Text>
-          <Field label="Punto de venta" value={form.puntoDeVentaId} onChangeText={(value) => updateForm('puntoDeVentaId', value)} theme={theme} />
-          <Field label="Producto" value={form.productoId} onChangeText={(value) => updateForm('productoId', value)} theme={theme} />
-          <Field label="Cantidad" value={form.cantidad} onChangeText={(value) => updateForm('cantidad', value)} keyboardType="decimal-pad" theme={theme} />
-          <Field label="Precio unitario" value={form.precioUnitario} onChangeText={(value) => updateForm('precioUnitario', value)} keyboardType="decimal-pad" theme={theme} />
-          <Field label="Observaciones (opcional)" value={form.observaciones} onChangeText={(value) => updateForm('observaciones', value)} theme={theme} />
-          {formError ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.text }]}>{formError}</Text> : null}
-          <Button title={submitting ? 'Creando…' : 'Crear venta'} onPress={() => void handleCreate()} disabled={submitting} accessibilityLabel="Crear venta" />
-        </View>
+    <Screen title="Ventas" accessibilityLabel="Ventas">
+      {onNavigateToDashboard ? (
+        <AppButton label="Abrir resumen" onPress={onNavigateToDashboard} variant="secondary" />
+      ) : null}
 
-        <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <View style={styles.headingRow}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>Ventas registradas</Text>
-            <Button title="Actualizar" onPress={() => void loadSales()} disabled={loading || submitting} accessibilityLabel="Actualizar ventas" />
-          </View>
-          {loading ? <Text style={{ color: theme.text }}>Cargando ventas…</Text> : null}
-          {error ? <View><Text accessibilityRole="alert" style={[styles.error, { color: theme.text }]}>No se pudieron cargar las ventas.</Text><Button title="Reintentar" onPress={() => void loadSales()} accessibilityLabel="Reintentar carga de ventas" /></View> : null}
-          {actionError ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.text }]}>{actionError}</Text> : null}
-          {detailLoading ? <Text style={{ color: theme.text }}>Cargando detalle…</Text> : null}
-          {detail ? <SaleDetail detail={detail} theme={theme} /> : null}
-          {!loading && !error && sales.length === 0 ? <Text style={{ color: theme.muted }}>No hay ventas para mostrar.</Text> : null}
-          {!loading && !error ? sales.map((sale, index) => <SaleRow key={sale.ventaId ?? `venta-${index}`} sale={sale} theme={theme} editing={editingSaleId === sale.ventaId} editForm={editForm} actionLoading={actionLoading} onDetail={() => void showDetail(sale)} onEdit={() => beginEdit(sale)} onChangeEdit={setEditForm} onSave={() => void saveUpdate()} onCancel={() => confirmCancel(sale)} />) : null}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <Section title="Crear venta">
+        <TextField label="Punto de venta" value={form.puntoDeVentaId} onChangeText={(value) => updateForm('puntoDeVentaId', value)} />
+        <TextField label="Producto" value={form.productoId} onChangeText={(value) => updateForm('productoId', value)} />
+        <TextField label="Cantidad" value={form.cantidad} onChangeText={(value) => updateForm('cantidad', value)} keyboardType="decimal-pad" />
+        <TextField label="Precio unitario" value={form.precioUnitario} onChangeText={(value) => updateForm('precioUnitario', value)} keyboardType="decimal-pad" />
+        <TextField label="Observaciones (opcional)" value={form.observaciones} onChangeText={(value) => updateForm('observaciones', value)} />
+        {formError ? <Text accessibilityRole="alert" style={[styles.formError, { color: theme.colors.label }]}>{formError}</Text> : null}
+        <AppButton label={submitting ? 'Creando…' : 'Crear venta'} onPress={() => void handleCreate()} disabled={submitting} />
+      </Section>
+
+      <Section
+        title="Ventas registradas"
+        error={error}
+        loading={loading}
+        onRetry={() => void loadSales()}
+        accessibilityLabel="Ventas registradas"
+      >
+        <AppButton label="Actualizar" onPress={() => void loadSales()} disabled={loading || submitting} variant="secondary" />
+        {actionError ? <Text accessibilityRole="alert" style={[styles.formError, { color: theme.colors.label }]}>{actionError}</Text> : null}
+        {detailLoading ? <Text style={[styles.loading, { color: theme.colors.secondaryLabel }]}>Cargando detalle…</Text> : null}
+        {detail ? <SaleDetail detail={detail} /> : null}
+        {!loading && !error && sales.length === 0 ? <Text style={[styles.empty, { color: theme.colors.secondaryLabel }]}>No hay ventas para mostrar.</Text> : null}
+        {!loading && !error ? sales.map((sale, index) => (
+          <SaleRow
+            key={sale.ventaId ?? `venta-${index}`}
+            sale={sale}
+            editing={editingSaleId === sale.ventaId}
+            editForm={editForm}
+            actionLoading={actionLoading}
+            onDetail={() => void showDetail(sale)}
+            onEdit={() => beginEdit(sale)}
+            onChangeEdit={setEditForm}
+            onSave={() => void saveUpdate()}
+            onCancel={() => confirmCancel(sale)}
+          />
+        )) : null}
+      </Section>
+    </Screen>
   );
-}
-
-/**
- * @description Renders one controlled input for the sale form.
- * @param {FieldProps} props - Input label, value, and styling theme.
- * @returns {JSX.Element} Accessible text input.
- */
-function Field({ label, value, onChangeText, keyboardType, theme }: FieldProps): JSX.Element {
-  return <View style={styles.field}><Text style={[styles.label, { color: theme.text }]}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} keyboardType={keyboardType} style={[styles.input, { color: theme.text, borderColor: theme.border }]} /></View>;
-}
-
-interface FieldProps {
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  keyboardType?: 'default' | 'decimal-pad';
-  theme: typeof lightTheme;
-}
-
-/**
- * @description Displays contractual sale fields without adding business rules.
- * @param {{ sale: Sale; theme: typeof lightTheme }} props - Sale and theme.
- * @returns {JSX.Element} Sale summary.
- */
-function SaleRow({ sale, theme, editing, editForm, actionLoading, onDetail, onEdit, onChangeEdit, onSave, onCancel }: SaleRowProps): JSX.Element {
-  return <View accessible accessibilityLabel={`Venta ${sale.ventaId ?? 'sin identificador'}`} style={[styles.row, { borderColor: theme.border }]}><Text style={[styles.rowTitle, { color: theme.text }]}>{sale.ventaId ?? 'Venta sin identificador'}</Text><Text style={{ color: theme.muted }}>Punto de venta: {sale.puntoDeVentaId ?? 'No disponible'}</Text><Text style={{ color: theme.muted }}>Total: {sale.total ?? 'No disponible'}</Text>{editing ? <><Field label="Descuento" value={editForm.descuento} onChangeText={(value) => onChangeEdit({ ...editForm, descuento: value })} keyboardType="decimal-pad" theme={theme} /><Field label="Observaciones" value={editForm.observaciones} onChangeText={(value) => onChangeEdit({ ...editForm, observaciones: value })} theme={theme} /><Button title="Guardar cambios" onPress={onSave} disabled={actionLoading} accessibilityLabel="Guardar cambios de venta" /><Button title="Anular venta" onPress={onCancel} disabled={actionLoading} accessibilityLabel="Anular venta" /></> : <><Button title="Ver detalle" onPress={onDetail} disabled={actionLoading} accessibilityLabel={`Ver detalle de venta ${sale.ventaId ?? ''}`} /><Button title="Editar" onPress={onEdit} disabled={actionLoading} accessibilityLabel={`Editar venta ${sale.ventaId ?? ''}`} /></>}</View>;
 }
 
 interface SaleRowProps {
   sale: Sale;
-  theme: typeof lightTheme;
   editing: boolean;
   editForm: { descuento: string; observaciones: string };
   actionLoading: boolean;
@@ -251,26 +208,61 @@ interface SaleRowProps {
 }
 
 /**
+ * @description Displays a sale summary with edit and detail actions.
+ * @param {SaleRowProps} props - Sale, editing state, and action callbacks.
+ * @returns {JSX.Element} Sale row with inline actions.
+ */
+function SaleRow({ sale, editing, editForm, actionLoading, onDetail, onEdit, onChangeEdit, onSave, onCancel }: SaleRowProps): JSX.Element {
+  const { theme } = useAppearance();
+  return (
+    <View accessible accessibilityLabel={`Venta ${sale.ventaId ?? 'sin identificador'}`} style={styles.row}>
+      <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{sale.ventaId ?? 'Venta sin identificador'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Punto de venta: {sale.puntoDeVentaId ?? 'No disponible'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Total: {sale.total ?? 'No disponible'}</Text>
+      {editing ? (
+        <View style={styles.actions}>
+          <TextField label="Descuento" value={editForm.descuento} onChangeText={(value) => onChangeEdit({ ...editForm, descuento: value })} keyboardType="decimal-pad" />
+          <TextField label="Observaciones" value={editForm.observaciones} onChangeText={(value) => onChangeEdit({ ...editForm, observaciones: value })} />
+          <AppButton label="Guardar cambios" onPress={onSave} disabled={actionLoading} />
+          <AppButton label="Anular venta" onPress={onCancel} disabled={actionLoading} variant="destructive" />
+        </View>
+      ) : (
+        <View style={styles.actionRow}>
+          <AppButton label="Ver detalle" onPress={onDetail} disabled={actionLoading} variant="secondary" />
+          <AppButton label="Editar" onPress={onEdit} disabled={actionLoading} variant="secondary" />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/**
  * @description Displays the detail response returned by the existing sales endpoint.
- * @param {{ detail: GetSalesIdResponse; theme: typeof lightTheme }} props - Sale detail and theme.
+ * @param {{ detail: GetSalesIdResponse }} props - Sale detail payload.
  * @returns {JSX.Element} Sale detail summary.
  */
-function SaleDetail({ detail, theme }: { detail: GetSalesIdResponse; theme: typeof lightTheme }): JSX.Element {
-  return <View style={[styles.detail, { backgroundColor: theme.background, borderColor: theme.border }]} accessibilityLabel="Detalle de venta"><Text style={[styles.rowTitle, { color: theme.text }]}>Detalle {detail.ventaId ?? ''}</Text><Text style={{ color: theme.muted }}>Cliente: {detail.clienteId ?? 'No disponible'}</Text><Text style={{ color: theme.muted }}>Subtotal: {detail.subtotal ?? 'No disponible'}</Text><Text style={{ color: theme.muted }}>Descuento: {detail.descuento ?? 0}</Text><Text style={{ color: theme.muted }}>Total: {detail.total ?? 'No disponible'}</Text><Text style={{ color: theme.muted }}>Líneas: {detail.items?.length ?? 0}</Text></View>;
+function SaleDetail({ detail }: { detail: GetSalesIdResponse }): JSX.Element {
+  const { theme } = useAppearance();
+  return (
+    <View accessibilityLabel="Detalle de venta" style={[styles.detail, { borderColor: theme.colors.separator }]}>
+      <Text style={[styles.rowTitle, { color: theme.colors.label }]}>Detalle {detail.ventaId ?? ''}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Cliente: {detail.clienteId ?? 'No disponible'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Subtotal: {detail.subtotal ?? 'No disponible'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Descuento: {detail.descuento ?? 0}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Total: {detail.total ?? 'No disponible'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Líneas: {detail.items?.length ?? 0}</Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { gap: 16, padding: 20 },
-  title: { fontSize: 28, fontWeight: '700' },
-  section: { gap: 12, padding: 16, borderWidth: 1, borderRadius: 12 },
-  sectionTitle: { fontSize: 20, fontWeight: '700' },
-  headingRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  field: { gap: 4 },
-  label: { fontWeight: '600' },
-  input: { borderWidth: 1, borderRadius: 8, minHeight: 44, paddingHorizontal: 12 },
-  error: { fontWeight: '600' },
-  row: { borderBottomWidth: 1, gap: 4, paddingVertical: 10 },
-  detail: { borderWidth: 1, gap: 4, padding: 12, borderRadius: 8 },
-  rowTitle: { fontSize: 16, fontWeight: '600' },
+  actions: { gap: 10, marginTop: 4 },
+  actionRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  detail: { borderWidth: 1, borderRadius: 10, gap: 4, padding: 12 },
+  empty: { fontWeight: '500' },
+  formError: { fontWeight: '600' },
+  loading: { fontWeight: '500' },
+  muted: { fontSize: 15 },
+  row: { gap: 4, paddingVertical: 10 },
+  rowTitle: { fontSize: 17, fontWeight: '600' },
 });

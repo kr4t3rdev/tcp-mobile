@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Plan } from './plans-api';
+import type { Plan, PlanesApiClient } from './plans-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface PlanesSurfaceProps {
-  api: { list(): Promise<{ items: Plan[] }>; remove(id: string): Promise<void> };
+  api: PlanesApiClient;
   onBack?: () => void;
 }
 

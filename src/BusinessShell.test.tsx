@@ -9,6 +9,33 @@ import type { ProductsApiClient } from './products-api';
 import type { ClientsApiClient } from './clients-api';
 import type { ProvidersApiClient } from './providers-api';
 import type { WarehousesApiClient } from './warehouses-api';
+import type { CategoriesApiClient } from './categories-api';
+import type { UnitsApiClient } from './units-api';
+import type { TransfersApiClient } from './transfers-api';
+import type { MermasApiClient } from './mermas-api';
+import type { ComprasApiClient } from './purchases-api';
+import type { FacturasApiClient } from './invoicing-api';
+import type { OfertasApiClient } from './offers-api';
+import type { ServiciosApiClient } from './services-api';
+import type { ContratosApiClient } from './contracts-api';
+import type { EmpleadosApiClient } from './employees-api';
+import type { AsistenciaApiClient } from './attendance-api';
+import type { VacacionesApiClient } from './vacations-api';
+import type { NominaApiClient } from './payroll-api';
+import type { GastosApiClient } from './expenses-api';
+import type { ConceptosGastoApiClient } from './expense-concepts-api';
+import type { ProduccionApiClient } from './production-api';
+import type { CuentasBancariasApiClient } from './bank-accounts-api';
+import type { CuentasXCobrarApiClient } from './accounts-receivable-api';
+import type { CuentasXPagarApiClient } from './accounts-payable-api';
+import type { ExchangeConverterApiClient } from './exchange-converter-api';
+import type { AnticiposApiClient } from './advances-api';
+import type { MiEmpresaApiClient } from './company-api';
+import type { UsuariosApiClient } from './users-api';
+import type { ReferidosApiClient } from './referrals-api';
+import type { LicenciasApiClient } from './licenses-api';
+import type { PlanesApiClient } from './plans-api';
+import type { DashboardApiClient } from './dashboard-api';
 import { BusinessShell } from './BusinessShell';
 import { useBusinessSurface } from './use-business-surface';
 
@@ -70,6 +97,36 @@ const warehousesApi: WarehousesApiClient = {
   remove: vi.fn(),
 };
 
+const categoriesApi: CategoriesApiClient = {
+  list: vi.fn().mockResolvedValue({ items: [] }),
+  getById: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+};
+
+const unitsApi: UnitsApiClient = {
+  list: vi.fn().mockResolvedValue({ items: [] }),
+  getById: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+};
+
+const sharedStub = {
+  list: vi.fn().mockResolvedValue({ items: [] }),
+  getById: vi.fn(),
+  get: vi.fn().mockResolvedValue({}),
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  getStats: vi.fn().mockResolvedValue({ total: 0 }),
+};
+
+function stub<T>(): T {
+  return sharedStub as unknown as T;
+}
+
 function renderShell() {
   return renderWithAppearance(
     <BusinessShell
@@ -79,6 +136,33 @@ function renderShell() {
       clientsApi={clientsApi}
       providersApi={providersApi}
       warehousesApi={warehousesApi}
+      categoriesApi={categoriesApi}
+      unitsApi={unitsApi}
+      transfersApi={stub<TransfersApiClient>()}
+      mermasApi={stub<MermasApiClient>()}
+      comprasApi={stub<ComprasApiClient>()}
+      facturasApi={stub<FacturasApiClient>()}
+      ofertasApi={stub<OfertasApiClient>()}
+      serviciosApi={stub<ServiciosApiClient>()}
+      contratosApi={stub<ContratosApiClient>()}
+      empleadosApi={stub<EmpleadosApiClient>()}
+      asistenciaApi={stub<AsistenciaApiClient>()}
+      vacacionesApi={stub<VacacionesApiClient>()}
+      nominaApi={stub<NominaApiClient>()}
+      gastosApi={stub<GastosApiClient>()}
+      conceptosGastoApi={stub<ConceptosGastoApiClient>()}
+      produccionApi={stub<ProduccionApiClient>()}
+      bankAccountsApi={stub<CuentasBancariasApiClient>()}
+      accountsReceivableApi={stub<CuentasXCobrarApiClient>()}
+      accountsPayableApi={stub<CuentasXPagarApiClient>()}
+      exchangeApi={stub<ExchangeConverterApiClient>()}
+      advancesApi={stub<AnticiposApiClient>()}
+      companyApi={stub<MiEmpresaApiClient>()}
+      usersApi={stub<UsuariosApiClient>()}
+      referralsApi={stub<ReferidosApiClient>()}
+      licensesApi={stub<LicenciasApiClient>()}
+      plansApi={stub<PlanesApiClient>()}
+      dashboardApi={stub<DashboardApiClient>()}
       user={user}
       onLogout={vi.fn()}
     />,
@@ -95,87 +179,105 @@ describe('BusinessShell', () => {
     } as ReturnType<typeof useBusinessSurface>);
   });
 
-  it('shows the tab bar with the seven business sections', async () => {
+  it('shows the tab bar with the five business sections', async () => {
     const { getAllByRole } = renderShell();
 
     const tabs = getAllByRole('tab');
-    expect(tabs).toHaveLength(7);
+    expect(tabs).toHaveLength(5);
   });
 
-  it('marks the Productos tab as selected by default', () => {
+  it('marks the Dashboard tab as selected by default', () => {
     const { getAllByRole } = renderShell();
 
     const selectedTabs = getAllByRole('tab').filter(
       (tab) => tab.props.accessibilityState?.selected === true,
     );
     expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0].props.accessibilityLabel).toBe('Productos');
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Dashboard');
   });
 
-  it('switches selection to Proveedores when its tab is pressed', () => {
+  it('switches selection to Gestión when its tab is pressed', () => {
     const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Proveedores' }));
+    fireEvent.press(getByRole('tab', { name: 'Gestión' }));
 
     const selectedTabs = getAllByRole('tab').filter(
       (tab) => tab.props.accessibilityState?.selected === true,
     );
     expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0].props.accessibilityLabel).toBe('Proveedores');
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Gestión');
   });
 
-  it('switches selection to Almacenes when its tab is pressed', () => {
+  it('switches selection to Acciones when its tab is pressed', () => {
     const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Almacenes' }));
+    fireEvent.press(getByRole('tab', { name: 'Acciones' }));
 
     const selectedTabs = getAllByRole('tab').filter(
       (tab) => tab.props.accessibilityState?.selected === true,
     );
     expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0].props.accessibilityLabel).toBe('Almacenes');
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Acciones');
   });
 
-  it('switches selection to Listado de Precio when its tab is pressed', () => {
+  it('switches selection to Contabilidad when its tab is pressed', () => {
     const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Listado de Precio' }));
+    fireEvent.press(getByRole('tab', { name: 'Contabilidad' }));
 
     const selectedTabs = getAllByRole('tab').filter(
       (tab) => tab.props.accessibilityState?.selected === true,
     );
     expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0].props.accessibilityLabel).toBe('Listado de Precio');
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Contabilidad');
   });
 
-  it('switches selection to Puntos de Venta when its tab is pressed', () => {
+  it('switches selection to Config when its tab is pressed', () => {
     const { getAllByRole, getByRole } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Puntos de Venta' }));
+    fireEvent.press(getByRole('tab', { name: 'Config' }));
 
     const selectedTabs = getAllByRole('tab').filter(
       (tab) => tab.props.accessibilityState?.selected === true,
     );
     expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0].props.accessibilityLabel).toBe('Puntos de Venta');
+    expect(selectedTabs[0].props.accessibilityLabel).toBe('Config');
   });
 
-  it('switches selection to Categorias when its tab is pressed', () => {
-    const { getAllByRole, getByRole } = renderShell();
+  it('shows management sub-modules when Gestión is selected', () => {
+    const { getByText } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Categorias' }));
+    fireEvent.press(getByText('Gestión'));
 
-    const selectedTabs = getAllByRole('tab').filter(
-      (tab) => tab.props.accessibilityState?.selected === true,
-    );
-    expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0].props.accessibilityLabel).toBe('Categorias');
+    expect(getByText('Productos')).toBeOnTheScreen();
+    expect(getByText('Categorías')).toBeOnTheScreen();
+    expect(getByText('Unidades')).toBeOnTheScreen();
+    expect(getByText('Almacenes')).toBeOnTheScreen();
+    expect(getByText('Puntos de Venta')).toBeOnTheScreen();
+    expect(getByText('Listas de Precios')).toBeOnTheScreen();
+    expect(getByText('Proveedores')).toBeOnTheScreen();
   });
 
-  it('returns to Productos with the back gesture from Proveedores', async () => {
-    const { getAllByRole, getByRole } = renderShell();
+  it('shows action sub-modules when Acciones is selected', () => {
+    const { getByRole, getByText } = renderShell();
 
-    fireEvent.press(getByRole('tab', { name: 'Proveedores' }));
+    fireEvent.press(getByRole('tab', { name: 'Acciones' }));
+
+    expect(getByText('Clientes')).toBeOnTheScreen();
+    expect(getByText('Transferencias')).toBeOnTheScreen();
+    expect(getByText('Mermas')).toBeOnTheScreen();
+    expect(getByText('Compras de Productos')).toBeOnTheScreen();
+    expect(getByText('Facturación')).toBeOnTheScreen();
+    expect(getByText('Ofertas')).toBeOnTheScreen();
+    expect(getByText('Servicios')).toBeOnTheScreen();
+    expect(getByText('Contratos')).toBeOnTheScreen();
+  });
+
+  it('returns to Dashboard with the back gesture from a sub-screen', async () => {
+    const { getAllByRole, getByRole, getByText } = renderShell();
+
+    fireEvent.press(getByRole('tab', { name: 'Gestión' }));
+    fireEvent.press(getByText('Proveedores'));
 
     const consumed = __testControls.backHandlers[0]();
     expect(consumed).toBe(true);
@@ -184,11 +286,11 @@ describe('BusinessShell', () => {
       const selectedTabs = getAllByRole('tab').filter(
         (tab) => tab.props.accessibilityState?.selected === true,
       );
-      expect(selectedTabs[0].props.accessibilityLabel).toBe('Productos');
+      expect(selectedTabs[0].props.accessibilityLabel).toBe('Gestión');
     });
   });
 
-  it('leaves the back gesture to the operating system on Productos', () => {
+  it('leaves the back gesture to the operating system on Dashboard', () => {
     renderShell();
 
     const consumed = __testControls.backHandlers[0]();
