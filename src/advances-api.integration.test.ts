@@ -13,7 +13,7 @@ describe('advances-api integration', () => {
   function setup() {
     return createAnticiposApiClient(
       'http://localhost:3000',
-      async () => 'test-token',
+      () => 'test-token',
       mockFetch as unknown as FetchAPI,
     );
   }

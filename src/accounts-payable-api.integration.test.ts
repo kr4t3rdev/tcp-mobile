@@ -13,7 +13,7 @@ describe('accounts-payable-api integration', () => {
   function setup() {
     return createCuentasXPagarApiClient(
       'http://localhost:3000',
-      async () => 'test-token',
+      () => 'test-token',
       mockFetch as unknown as FetchAPI,
     );
   }

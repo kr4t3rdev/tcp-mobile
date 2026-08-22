@@ -42,10 +42,10 @@ function mapCuenta(raw: RawAccount): CuentaBancaria {
  */
 export function createCuentasBancariasApiClient(
   baseUrl: string,
-  getToken: () => Promise<string>,
+  getAccessToken: () => string | null,
   fetchApi?: FetchAPI,
 ): CuentasBancariasApiClient {
-  const api: AccountingApiClient = createGeneratedAccountingApi(baseUrl, () => getToken(), fetchApi);
+  const api: AccountingApiClient = createGeneratedAccountingApi(baseUrl, getAccessToken, fetchApi);
 
   return {
     async list() {

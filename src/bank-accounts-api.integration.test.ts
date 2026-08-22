@@ -13,7 +13,7 @@ describe('bank-accounts-api integration', () => {
   function setup() {
     return createCuentasBancariasApiClient(
       'http://localhost:3000',
-      async () => 'test-token',
+      () => 'test-token',
       mockFetch as unknown as FetchAPI,
     );
   }

@@ -39,10 +39,10 @@ function mapAnticipo(raw: RawAdvance): Anticipo {
  */
 export function createAnticiposApiClient(
   baseUrl: string,
-  getToken: () => Promise<string>,
+  getAccessToken: () => string | null,
   fetchApi?: FetchAPI,
 ): AnticiposApiClient {
-  const api: AccountingAdvancesApiClient = createGeneratedAccountingAdvancesApi(baseUrl, () => getToken(), fetchApi);
+  const api: AccountingAdvancesApiClient = createGeneratedAccountingAdvancesApi(baseUrl, getAccessToken, fetchApi);
 
   return {
     async list() {

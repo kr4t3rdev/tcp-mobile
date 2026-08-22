@@ -13,7 +13,7 @@ describe('accounts-receivable-api integration', () => {
   function setup() {
     return createCuentasXCobrarApiClient(
       'http://localhost:3000',
-      async () => 'test-token',
+      () => 'test-token',
       mockFetch as unknown as FetchAPI,
     );
   }
