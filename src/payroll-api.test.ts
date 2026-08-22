@@ -6,6 +6,7 @@ describe('payroll-api', () => {
     expect(api).toBeDefined();
     expect(typeof api.list).toBe('function');
     expect(typeof api.generate).toBe('function');
-    expect(typeof api.markPaid).toBe('function');
+    expect(typeof api.update).toBe('function');
+    expect(typeof api.remove).toBe('function');
   });
 });

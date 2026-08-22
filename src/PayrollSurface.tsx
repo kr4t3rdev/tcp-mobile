@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { NominaItem } from './payroll-api';
+import type { NominaApiClient, NominaItem } from './payroll-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface PayrollSurfaceProps {
-  api: { list(): Promise<{ items: NominaItem[] }>; markPaid(id: string, params: { fechaPago: string }): Promise<NominaItem> };
+  api: NominaApiClient;
   onBack?: () => void;
 }
 

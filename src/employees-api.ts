@@ -1,3 +1,5 @@
+import { createHttpClient, type HttpClient } from './http-client';
+
 export interface Empleado {
   empleadoId: string;
   nombre: string;
@@ -23,18 +25,45 @@ export interface EmpleadosApiClient {
   remove(id: string): Promise<void>;
 }
 
-export function createEmpleadosApiClient(baseUrl: string, getToken: () => Promise<string>): EmpleadosApiClient {
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    return response.json() as Promise<T>;
-  }
+type FetchLike = typeof fetch;
+
+function toResult(items: Empleado[]): EmpleadosResult {
+  return { items, total: items.length };
+}
+
+/**
+ * @description Creates the employees client bound to the real /api/empleados backend routes.
+ * @param {string} baseUrl - API origin (e.g. https://host).
+ * @param {() => Promise<string>} getToken - Bearer token provider.
+ * @param {FetchLike} fetchApi - Optional injectable fetch for tests.
+ * @param {() => void} onUnauthorized - Invoked on 401/403 responses.
+ * @returns {EmpleadosApiClient} Employees operations.
+ */
+export function createEmpleadosApiClient(
+  baseUrl: string,
+  getToken: () => Promise<string>,
+  fetchApi?: FetchLike,
+  onUnauthorized?: () => void,
+): EmpleadosApiClient {
+  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized });
+  const root = '/api/empleados';
+
   return {
-    async list() { const data = await request<{ items?: Empleado[] }>('/api/mobile/employees'); return { items: data.items ?? [], total: (data.items ?? []).length }; },
-    async getById(id) { return request<Empleado>(`/api/mobile/employees/${id}`); },
-    async create(params) { return request<Empleado>('/api/mobile/employees', { method: 'POST', body: JSON.stringify(params) }); },
-    async update(id, params) { return request<Empleado>(`/api/mobile/employees/${id}`, { method: 'PUT', body: JSON.stringify(params) }); },
-    async remove(id) { await request(`/api/mobile/employees/${id}`, { method: 'DELETE' }); },
+    async list() {
+      const data = await http.get<Empleado[] | { items?: Empleado[] }>(root);
+      return toResult(Array.isArray(data) ? data : (data.items ?? []));
+    },
+    async getById(id) {
+      return http.get<Empleado>(`${root}/${id}`);
+    },
+    async create(params) {
+      return http.post<Empleado>(root, params);
+    },
+    async update(id, params) {
+      return http.put<Empleado>(`${root}/${id}`, params);
+    },
+    async remove(id) {
+      await http.del(`${root}/${id}`);
+    },
   };
 }

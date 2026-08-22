@@ -1,3 +1,5 @@
+import { createHttpClient, type HttpClient } from './http-client';
+
 export interface Asistencia {
   asistenciaId: string;
   empleadoId: string;
@@ -17,21 +19,70 @@ export interface AsistenciaResult { items: Asistencia[]; total: number; }
 export interface AsistenciaApiClient {
   list(params?: { empleadoId?: string; fecha?: string }): Promise<AsistenciaResult>;
   getById(id: string): Promise<Asistencia>;
-  registerEntrada(params: { empleadoId: string; fecha: string; horaEntrada: string }): Promise<Asistencia>;
-  registerSalida(id: string, params: { horaSalida: string }): Promise<Asistencia>;
+  registerEntrada(params: { empleadoId: string }): Promise<Asistencia>;
+  registerSalida(empleadoId: string): Promise<Asistencia>;
 }
 
-export function createAsistenciaApiClient(baseUrl: string, getToken: () => Promise<string>): AsistenciaApiClient {
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    return response.json() as Promise<T>;
-  }
+type FetchLike = typeof fetch;
+
+/** Maps a backend attendance record (English fields) to the mobile model (Spanish fields). */
+function mapAsistencia(raw: Record<string, unknown>): Asistencia {
   return {
-    async list(params) { const data = await request<{ items?: Asistencia[] }>('/api/mobile/attendance'); return { items: data.items ?? [], total: (data.items ?? []).length }; },
-    async getById(id) { return request<Asistencia>(`/api/mobile/attendance/${id}`); },
-    async registerEntrada(params) { return request<Asistencia>('/api/mobile/attendance/check-in', { method: 'POST', body: JSON.stringify(params) }); },
-    async registerSalida(id, params) { return request<Asistencia>(`/api/mobile/attendance/${id}/check-out`, { method: 'POST', body: JSON.stringify(params) }); },
+    ...raw,
+    asistenciaId: (raw.attendanceId ?? raw.asistenciaId) as string,
+    empleadoId: (raw.employeeId ?? raw.empleadoId) as string,
+    fecha: (raw.date ?? raw.fecha) as string,
+    horaEntrada: (raw.checkIn ?? raw.horaEntrada) as string,
+    horaSalida: (raw.checkOut ?? raw.horaSalida) as string | null | undefined,
+    horasTrabajadas: (raw.totalHours ?? raw.horasTrabajadas) as number | undefined,
+  } as Asistencia;
+}
+
+/**
+ * @description Creates the attendance client bound to the real /api/empleados/asistencia routes.
+ * @param {string} baseUrl - API origin.
+ * @param {() => Promise<string>} getToken - Bearer token provider.
+ * @param {FetchLike} fetchApi - Optional injectable fetch for tests.
+ * @param {() => void} onUnauthorized - Invoked on 401/403 responses.
+ * @returns {AsistenciaApiClient} Attendance operations.
+ */
+export function createAsistenciaApiClient(
+  baseUrl: string,
+  getToken: () => Promise<string>,
+  fetchApi?: FetchLike,
+  onUnauthorized?: () => void,
+): AsistenciaApiClient {
+  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized });
+  const root = '/api/empleados/asistencia';
+
+  return {
+    async list(params) {
+      const data = await http.get<unknown[]>(root, {
+        qs: {
+          employeeId: params?.empleadoId,
+          date: params?.fecha,
+        },
+      });
+      const items = data.map((raw) => mapAsistencia(raw as Record<string, unknown>));
+      return { items, total: items.length };
+    },
+    async getById(id) {
+      const raw = await http.get<Record<string, unknown>>(`${root}/${id}`);
+      return mapAsistencia(raw);
+    },
+    async registerEntrada(params) {
+      const raw = await http.post<Record<string, unknown>>(root, {
+        employeeId: params.empleadoId,
+        action: 'checkin',
+      });
+      return mapAsistencia(raw);
+    },
+    async registerSalida(empleadoId) {
+      const raw = await http.post<Record<string, unknown>>(root, {
+        employeeId: empleadoId,
+        action: 'checkout',
+      });
+      return mapAsistencia(raw);
+    },
   };
 }

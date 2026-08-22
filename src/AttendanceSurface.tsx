@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Asistencia } from './attendance-api';
+import type { Asistencia, AsistenciaApiClient } from './attendance-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface AttendanceSurfaceProps {
-  api: { list(): Promise<{ items: Asistencia[] }>; registerEntrada(params: any): Promise<Asistencia>; registerSalida(id: string, params: any): Promise<Asistencia> };
+  api: AsistenciaApiClient;
   onBack?: () => void;
 }
 
