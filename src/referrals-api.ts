@@ -19,10 +19,10 @@ export interface ReferidosApiClient {
   create(params: { clienteId: string }): Promise<Referido>;
 }
 
-export function createReferidosApiClient(baseUrl: string, getToken: () => Promise<string>): ReferidosApiClient {
+export function createReferidosApiClient(baseUrl: string, getToken: () => Promise<string>, fetchApi: typeof fetch = fetch): ReferidosApiClient {
   async function request<T>(path: string, options?: RequestInit): Promise<T> {
     const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
+    const response = await fetchApi(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
     if (!response.ok) throw new Error(`API error: ${response.status}`);
     return response.json() as Promise<T>;
   }
