@@ -121,7 +121,7 @@ function AppRoot(): JSX.Element {
   const nominaApi = useMemo(() => manager && apiBaseUrl ? createNominaApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const gastosApi = useMemo(() => manager && apiBaseUrl ? createGastosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const conceptosGastoApi = useMemo(() => manager && apiBaseUrl ? createConceptosGastoApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const produccionApi = useMemo(() => manager && apiBaseUrl ? createProduccionApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
+  const produccionApi = useMemo(() => manager && apiBaseUrl ? createProduccionApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const bankAccountsApi = useMemo(() => manager && apiBaseUrl ? createCuentasBancariasApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
   const accountsReceivableApi = useMemo(() => manager && apiBaseUrl ? createCuentasXCobrarApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);
   const accountsPayableApi = useMemo(() => manager && apiBaseUrl ? createCuentasXPagarApiClient(apiBaseUrl, () => manager.getAccessToken()) : null, [apiBaseUrl, manager]);

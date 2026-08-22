@@ -1,3 +1,7 @@
+import { createHttpClient, type HttpClient, type HttpClientOptions } from './http-client';
+
+type FetchLike = typeof fetch;
+
 export interface Produccion {
   produccionId: string;
   productoId: string;
@@ -22,18 +26,73 @@ export interface ProduccionApiClient {
   remove(id: string): Promise<void>;
 }
 
-export function createProduccionApiClient(baseUrl: string, getToken: () => Promise<string>): ProduccionApiClient {
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    return response.json() as Promise<T>;
-  }
+interface BackendOrden {
+  ordenProduccionId: string;
+  estado: string;
+  cantidad: number;
+  observaciones?: string;
+  fechaProduccion?: string;
+  receta?: {
+    recetaId?: string;
+    Producto?: { id?: string; nombre?: string };
+    ingredientes?: Array<{ Producto?: { id?: string; nombre?: string; precioCosto?: number; stock?: number } }>;
+  };
+}
+
+function ordenToProduccion(o: BackendOrden): Produccion {
+  const pid = o.receta?.Producto?.id ?? '';
+  const pName = o.receta?.Producto?.nombre ?? '';
   return {
-    async list() { const data = await request<{ items?: Produccion[] }>('/api/mobile/production'); return { items: data.items ?? [], total: (data.items ?? []).length }; },
-    async getById(id) { return request<Produccion>(`/api/mobile/production/${id}`); },
-    async create(params) { return request<Produccion>('/api/mobile/production', { method: 'POST', body: JSON.stringify(params) }); },
-    async update(id, params) { return request<Produccion>(`/api/mobile/production/${id}`, { method: 'PUT', body: JSON.stringify(params) }); },
-    async remove(id) { await request(`/api/mobile/production/${id}`, { method: 'DELETE' }); },
+    produccionId: o.ordenProduccionId,
+    productoId: pid,
+    productoNombre: pName,
+    cantidadProducida: o.cantidad,
+    cantidadPlaneada: o.cantidad,
+    fechaInicio: o.fechaProduccion ?? new Date().toISOString(),
+    estado: (o.estado as Produccion['estado']) ?? 'PENDIENTE',
+    observaciones: o.observaciones,
+    createdAt: o.fechaProduccion ?? new Date().toISOString(),
+    updatedAt: o.fechaProduccion ?? new Date().toISOString(),
+  };
+}
+
+export function createProduccionApiClient(
+  baseUrl: string,
+  getToken: () => Promise<string>,
+  fetchApi?: FetchLike,
+  onUnauthorized?: () => void,
+  options?: Partial<Pick<HttpClientOptions, 'retry' | 'refreshOnUnauthorized'>>,
+): ProduccionApiClient {
+  const http: HttpClient = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized, ...options });
+  const root = '/api/produccion/ordenes';
+  return {
+    async list() {
+      const data = await http.get<{ data?: BackendOrden[]; meta?: { total?: number } }>(root);
+      const items = (data.data ?? []).map(ordenToProduccion);
+      return { items, total: data.meta?.total ?? items.length };
+    },
+    async getById(id) {
+      return http.get<BackendOrden>(`${root}/${id}`).then(ordenToProduccion);
+    },
+    async create(params) {
+      const body = {
+        recetaId: params.productoId,
+        cantidad: params.cantidadPlaneada,
+        observaciones: params.observaciones,
+        fechaProduccion: params.fechaInicio,
+      };
+      return http.post<BackendOrden>(root, { body: JSON.stringify(body) }).then(ordenToProduccion);
+    },
+    async update(id, params) {
+      const statusActions: Record<string, string> = { EN_PROCESO: 'aprobar', COMPLETADA: 'completar', CANCELADA: 'cancelar' };
+      if (params.estado && statusActions[params.estado]) {
+        await http.post(`${root}/${id}/${statusActions[params.estado]}`, { body: '{}' });
+        return http.get<BackendOrden>(`${root}/${id}`).then(ordenToProduccion);
+      }
+      return http.get<BackendOrden>(`${root}/${id}`).then(ordenToProduccion);
+    },
+    async remove(id) {
+      await http.post(`${root}/${id}/cancelar`, { body: '{}' });
+    },
   };
 }
