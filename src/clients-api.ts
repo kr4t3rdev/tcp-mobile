@@ -8,7 +8,6 @@ import type { PostClientsCreateResponse } from '../sdks/mobile-v1/typescript/src
 import type { PutClientsByIdUpdateResponse } from '../sdks/mobile-v1/typescript/src/models/PutClientsByIdUpdateResponse';
 import type { DeleteClientsByIdResponse } from '../sdks/mobile-v1/typescript/src/models/DeleteClientsByIdResponse';
 import { normalizeBasePath } from './sdk-client';
-import { normalizeBasePath } from './sdk-client';
 import { isUnauthorizedResponse as sdkIsUnauthorizedResponse, type UnauthorizedHandler } from './business-api';
 
 export { isUnauthorizedResponse } from './business-api';

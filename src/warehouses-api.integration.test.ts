@@ -118,7 +118,7 @@ describe('warehousesApiClient wrapper', () => {
       remove: async () => ({ id: 'w-1', eliminado: true }),
     });
 
-    const result = await wrapped.list();
+    const result = await wrapped.list() as unknown as { items: unknown[]; total: number };
     expect(result.items).toHaveLength(1);
     expect(result.total).toBe(1);
   });
