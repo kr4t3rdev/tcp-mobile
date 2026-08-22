@@ -176,4 +176,121 @@ describe('http-client', () => {
     expect(String(url)).toContain('/search?page=1&q=caf%C3%A9');
     expect(String(url)).not.toContain('empty');
   });
+
+  describe('retry option', () => {
+    it('retries transient network failures and succeeds', async () => {
+      let calls = 0;
+      const fetchMock = vi.fn(async (_url: string | URL, _init?: RequestInit) => {
+        calls += 1;
+        if (calls === 1) throw new TypeError('fetch failed');
+        return jsonResponse({ ok: true });
+      });
+      const client = createHttpClient({
+        baseUrl: 'https://api.test',
+        getToken: async () => 'tok',
+        fetchApi: fetchMock as unknown as typeof fetch,
+        retry: { maxAttempts: 2, baseDelayMs: 1, sleep: async () => {} },
+      });
+
+      const result = await client.get<{ ok: boolean }>('/x');
+      expect(result).toEqual({ ok: true });
+      expect(calls).toBe(2);
+    });
+
+    it('does not retry validation errors (4xx)', async () => {
+      let calls = 0;
+      const fetchMock = vi.fn(async (_url: string | URL, _init?: RequestInit) => {
+        calls += 1;
+        return jsonResponse({ error: 'bad' }, 400);
+      });
+      const client = createHttpClient({
+        baseUrl: 'https://api.test',
+        getToken: async () => 'tok',
+        fetchApi: fetchMock as unknown as typeof fetch,
+        retry: { maxAttempts: 3, baseDelayMs: 1, sleep: async () => {} },
+      });
+
+      await expect(client.get('/x')).rejects.toMatchObject({ status: 400 });
+      expect(calls).toBe(1);
+    });
+  });
+
+  describe('refreshOnUnauthorized option', () => {
+    it('refreshes once on 401 and retries the request with the fresh token', async () => {
+      let calls = 0;
+      const seenAuth: Array<string | null> = [];
+      const fetchMock = vi.fn(async (_url: string | URL, init?: RequestInit) => {
+        calls += 1;
+        seenAuth.push(new Headers(init?.headers).get('Authorization'));
+        if (calls === 1) return jsonResponse({ error: 'expired' }, 401);
+        return jsonResponse({ data: 'fresh' });
+      });
+      let currentToken = 'old';
+      const refreshFn = vi.fn(async () => { currentToken = 'new'; });
+      const onUnauthorized = vi.fn();
+      const client = createHttpClient({
+        baseUrl: 'https://api.test',
+        getToken: async () => currentToken,
+        fetchApi: fetchMock as unknown as typeof fetch,
+        refreshOnUnauthorized: refreshFn,
+        onUnauthorized,
+      });
+
+      const result = await client.get<{ data: string }>('/secure');
+
+      expect(result).toEqual({ data: 'fresh' });
+      expect(refreshFn).toHaveBeenCalledOnce();
+      expect(onUnauthorized).not.toHaveBeenCalled();
+      expect(seenAuth).toEqual(['Bearer old', 'Bearer new']);
+    });
+
+    it('calls onUnauthorized when the retried request fails again with 401', async () => {
+      const fetchMock = makeFetch(() => jsonResponse({ error: 'expired' }, 401));
+      const refreshFn = vi.fn(async () => {});
+      const onUnauthorized = vi.fn();
+      const client = createHttpClient({
+        baseUrl: 'https://api.test',
+        getToken: async () => 'tok',
+        fetchApi: fetchMock as unknown as typeof fetch,
+        refreshOnUnauthorized: refreshFn,
+        onUnauthorized,
+      });
+
+      await expect(client.get('/secure')).rejects.toMatchObject({ status: 401 });
+      expect(refreshFn).toHaveBeenCalledOnce();
+      expect(onUnauthorized).toHaveBeenCalledOnce();
+      // original + one retry only
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('deduplicates concurrent 401s into a single refresh', async () => {
+      const fetchMock = makeFetch(() => jsonResponse({ error: 'expired' }, 401));
+      const refreshFn = vi.fn(async () => {});
+      const client = createHttpClient({
+        baseUrl: 'https://api.test',
+        getToken: async () => 'tok',
+        fetchApi: fetchMock as unknown as typeof fetch,
+        refreshOnUnauthorized: refreshFn,
+      });
+
+      const results = await Promise.allSettled([client.get('/a'), client.get('/b'), client.get('/c')]);
+      expect(results.every((r) => r.status === 'rejected')).toBe(true);
+      expect(refreshFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not retry after refresh when there is no refreshOnUnauthorized configured', async () => {
+      const fetchMock = makeFetch(() => jsonResponse({ error: 'expired' }, 401));
+      const onUnauthorized = vi.fn();
+      const client = createHttpClient({
+        baseUrl: 'https://api.test',
+        getToken: async () => 'tok',
+        fetchApi: fetchMock as unknown as typeof fetch,
+        onUnauthorized,
+      });
+
+      await expect(client.get('/secure')).rejects.toThrow();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(onUnauthorized).toHaveBeenCalledOnce();
+    });
+  });
 });
