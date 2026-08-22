@@ -9,7 +9,6 @@ interface AttendanceSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PRESENTE: '#34c759', TARDE: '#ff9500', AUSENTE: '#ff3b30', PERMISO: '#007aff' };
 
 export function AttendanceSurface({ api }: AttendanceSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -64,7 +63,7 @@ export function AttendanceSurface({ api }: AttendanceSurfaceProps): JSX.Element 
 
 const AsistenciaRow = memo(function AsistenciaRow({ asistencia }: { asistencia: Asistencia }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[asistencia.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = asistencia.estado === 'PRESENTE' ? theme.colors.success : asistencia.estado === 'TARDE' ? theme.colors.warning : asistencia.estado === 'AUSENTE' ? theme.colors.destructive : asistencia.estado === 'PERMISO' ? theme.colors.tint : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Asistencia ${asistencia.empleadoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -86,6 +85,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

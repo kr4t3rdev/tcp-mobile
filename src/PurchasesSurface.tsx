@@ -9,7 +9,6 @@ interface PurchasesSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PENDIENTE: '#ff9500', COMPLETADA: '#34c759', CANCELADA: '#ff3b30' };
 
 export function PurchasesSurface({ api }: PurchasesSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -69,7 +68,7 @@ export function PurchasesSurface({ api }: PurchasesSurfaceProps): JSX.Element {
 
 const CompraRow = memo(function CompraRow({ compra, onDelete, isDeleting }: { compra: Compra; onDelete: () => void; isDeleting: boolean }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[compra.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = compra.estado === 'PENDIENTE' ? theme.colors.warning : compra.estado === 'COMPLETADA' ? theme.colors.success : compra.estado === 'CANCELADA' ? theme.colors.destructive : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Compra ${compra.compraId}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -94,6 +93,6 @@ const styles = StyleSheet.create({
   rowInfo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

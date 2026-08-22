@@ -9,7 +9,6 @@ interface InvoicingSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PENDIENTE: '#ff9500', PAGADA: '#34c759', VENCIDA: '#ff3b30', CANCELADA: '#8e8e93' };
 
 export function InvoicingSurface({ api }: InvoicingSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -64,7 +63,7 @@ export function InvoicingSurface({ api }: InvoicingSurfaceProps): JSX.Element {
 
 const FacturaRow = memo(function FacturaRow({ factura }: { factura: Factura }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[factura.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = factura.estado === 'PENDIENTE' ? theme.colors.warning : factura.estado === 'PAGADA' ? theme.colors.success : factura.estado === 'VENCIDA' ? theme.colors.destructive : factura.estado === 'CANCELADA' ? theme.colors.neutral : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Factura ${factura.facturaId}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -85,6 +84,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

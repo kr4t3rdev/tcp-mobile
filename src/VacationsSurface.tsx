@@ -9,7 +9,6 @@ interface VacationsSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PENDIENTE: '#ff9500', APROBADA: '#34c759', RECHAZADA: '#ff3b30', EN_CURSO: '#007aff', FINALIZADA: '#8e8e93' };
 
 export function VacationsSurface({ api }: VacationsSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -64,7 +63,7 @@ export function VacationsSurface({ api }: VacationsSurfaceProps): JSX.Element {
 
 const VacacionRow = memo(function VacacionRow({ vacacion }: { vacacion: Vacacion }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[vacacion.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = vacacion.estado === 'PENDIENTE' ? theme.colors.warning : vacacion.estado === 'APROBADA' ? theme.colors.success : vacacion.estado === 'RECHAZADA' ? theme.colors.destructive : vacacion.estado === 'EN_CURSO' ? theme.colors.tint : vacacion.estado === 'FINALIZADA' ? theme.colors.neutral : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Vacación ${vacacion.empleadoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -85,6 +84,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

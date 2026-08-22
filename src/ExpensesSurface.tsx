@@ -10,7 +10,6 @@ interface ExpensesSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { REGISTRADO: '#ff9500', APROBADO: '#34c759', RECHAZADO: '#ff3b30' };
 
 export function ExpensesSurface({ api, onSelectConcepts }: ExpensesSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -68,7 +67,7 @@ export function ExpensesSurface({ api, onSelectConcepts }: ExpensesSurfaceProps)
 
 const GastoRow = memo(function GastoRow({ gasto }: { gasto: Gasto }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[gasto.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = gasto.estado === 'REGISTRADO' ? theme.colors.warning : gasto.estado === 'APROBADO' ? theme.colors.success : gasto.estado === 'RECHAZADO' ? theme.colors.destructive : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Gasto ${gasto.conceptoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -89,7 +88,7 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   submodules: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

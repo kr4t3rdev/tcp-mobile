@@ -6,6 +6,9 @@ import type { CuentasXPagarApiClient } from './accounts-payable-api';
 import type { ExchangeConverterApiClient } from './exchange-converter-api';
 import type { AnticiposApiClient } from './advances-api';
 import { useAppearance } from './theme';
+import type { ThemeTokens } from './theme/types';
+
+const themeShape = {} as unknown as ThemeTokens;
 
 interface ContabilidadSurfaceProps {
   bankAccountsApi: CuentasBancariasApiClient;
@@ -20,24 +23,24 @@ interface ContabilidadSurfaceProps {
   onSelectAdvances: () => void;
 }
 
-const CONTABILIDAD_MODULES = [
-  { id: 'bankAccounts', title: 'Cuentas Bancarias', color: '#007aff' },
-  { id: 'accountsReceivable', title: 'Cuentas por Cobrar', color: '#34c759' },
-  { id: 'accountsPayable', title: 'Cuentas por Pagar', color: '#ff9500' },
+const contabilidadModules = (t: typeof themeShape) => [
+  { id: 'bankAccounts', title: 'Cuentas Bancarias', color: t.colors.tint },
+  { id: 'accountsReceivable', title: 'Cuentas por Cobrar', color: t.colors.success },
+  { id: 'accountsPayable', title: 'Cuentas por Pagar', color: t.colors.warning },
   { id: 'exchange', title: 'Exchange', color: '#5856d6' },
   { id: 'advances', title: 'Anticipos', color: '#ff2d55' },
   { id: 'prestamos', title: 'Préstamos en Efectivo', color: '#af52de' },
-  { id: 'deudas', title: 'Deudas en Efectivo', color: '#ff3b30' },
+  { id: 'deudas', title: 'Deudas en Efectivo', color: t.colors.destructive },
   { id: 'transferenciasBancarias', title: 'Transferencias Bancarias', color: '#00c7be' },
-  { id: 'ajustes', title: 'Ajustes Bancarios', color: '#ff9f0a' },
-  { id: 'reconciliacion', title: 'Reconciliación', color: '#30d158' },
+  { id: 'ajustes', title: 'Ajustes Bancarios', color: t.colors.warning },
+  { id: 'reconciliacion', title: 'Reconciliación', color: t.colors.success },
   { id: 'inyeccionCapital', title: 'Inyección Capital', color: '#64d2ff' },
   { id: 'analisisCuenta', title: 'Analisis Estado Cuenta', color: '#bf5af2' },
-  { id: 'facturasVencidas', title: 'Facturas Vencidas', color: '#ff453a' },
-  { id: 'balance', title: 'Balance y Resultados', color: '#0a84ff' },
+  { id: 'facturasVencidas', title: 'Facturas Vencidas', color: t.colors.destructive },
+  { id: 'balance', title: 'Balance y Resultados', color: t.colors.tint },
   { id: 'reportesContables', title: 'Reportes Contables', color: '#32d74b' },
-  { id: 'configContable', title: 'Configuracion Contable', color: '#8e8e93' },
-  { id: 'periodos', title: 'Períodos Contables', color: '#ff9f0a' },
+  { id: 'configContable', title: 'Configuracion Contable', color: t.colors.neutral },
+  { id: 'periodos', title: 'Períodos Contables', color: t.colors.warning },
   { id: 'logs', title: 'Logs', color: '#636366' },
 ];
 
@@ -64,10 +67,10 @@ export function ContabilidadSurface({
     >
       <Text style={[styles.title, { color: theme.colors.label }]}>Contabilidad</Text>
       <Text style={[styles.subtitle, { color: theme.colors.secondaryLabel }]}>
-        {CONTABILIDAD_MODULES.length} módulos disponibles
+        {contabilidadModules(theme).length} módulos disponibles
       </Text>
       <View style={styles.grid}>
-        {CONTABILIDAD_MODULES.map((mod, i) => (
+        {contabilidadModules(theme).map((mod, i) => (
           <TouchableOpacity
             key={mod.id}
             style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.separator }]}

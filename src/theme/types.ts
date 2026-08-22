@@ -19,6 +19,7 @@ export interface ThemeColors {
   destructive: string;
   success: string;
   warning: string;
+  neutral: string;
   placeholder: string;
 }
 

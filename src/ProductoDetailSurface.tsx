@@ -61,7 +61,7 @@ export function ProductoDetailSurface({ api, productId, onBack }: ProductoDetail
   const stockColor = stock === 0
     ? theme.colors.destructive
     : stock <= 10
-      ? '#ff9500'
+      ? theme.colors.warning
       : theme.colors.tint;
 
   return (
@@ -110,7 +110,7 @@ export function ProductoDetailSurface({ api, productId, onBack }: ProductoDetail
             <MetricCard label="Stock total" value={stock} />
           </View>
           <View style={[styles.statusBadge, { backgroundColor: stockColor }]}>
-            <Text style={styles.statusText}>{stockStatus}</Text>
+            <Text style={[styles.statusText, { color: theme.colors.onTint }]}>{stockStatus}</Text>
           </View>
         </Section>
       ) : null}
@@ -139,6 +139,6 @@ const styles = StyleSheet.create({
   muted: { fontSize: 15 },
   name: { fontSize: 22, fontWeight: '700' },
   statusBadge: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 4, alignSelf: 'flex-start' },
-  statusText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
+  statusText: { fontSize: 14, fontWeight: '600' },
   stockRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
 });

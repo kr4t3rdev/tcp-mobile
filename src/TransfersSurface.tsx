@@ -9,14 +9,6 @@ interface TransfersSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<EstadoTransferencia, string> = {
-  PENDIENTE: '#ff9500',
-  EN_TRANSITO: '#007aff',
-  COMPLETADA: '#34c759',
-  CANCELADA: '#ff3b30',
-  PARCIAL: '#af52de',
-};
-
 /**
  * @description Lists inventory transfers between warehouses with search and metrics.
  * @param {TransfersSurfaceProps} props - Authenticated transfers API adapter.
@@ -137,7 +129,7 @@ interface TransferRowProps {
  */
 export const TransferRow = memo(function TransferRow({ transfer, onCancel, isDeleting }: TransferRowProps): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[transfer.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = transfer.estado === 'PENDIENTE' ? theme.colors.warning : transfer.estado === 'EN_TRANSITO' ? theme.colors.tint : transfer.estado === 'COMPLETADA' ? theme.colors.success : transfer.estado === 'CANCELADA' ? theme.colors.destructive : theme.colors.neutral;
 
   return (
     <View accessible accessibilityLabel={`Transferencia ${transfer.numeroTransferencia ?? transfer.transferenciaId}`} style={styles.row}>
@@ -200,7 +192,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   badgeText: {
-    color: '#ffffff',
     fontSize: 12,
     fontWeight: '600',
   },

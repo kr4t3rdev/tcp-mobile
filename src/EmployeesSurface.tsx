@@ -12,7 +12,6 @@ interface EmployeesSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { ACTIVO: '#34c759', INACTIVO: '#8e8e93', VACACIONES: '#ff9500', SUSPENDIDO: '#ff3b30' };
 
 export function EmployeesSurface({ api, onSelectAttendance, onSelectVacations, onSelectPayroll }: EmployeesSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -72,7 +71,7 @@ export function EmployeesSurface({ api, onSelectAttendance, onSelectVacations, o
 
 const EmpleadoRow = memo(function EmpleadoRow({ empleado }: { empleado: Empleado }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[empleado.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = empleado.estado === 'ACTIVO' ? theme.colors.success : empleado.estado === 'INACTIVO' ? theme.colors.neutral : empleado.estado === 'VACACIONES' ? theme.colors.warning : empleado.estado === 'SUSPENDIDO' ? theme.colors.destructive : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Empleado ${empleado.nombre} ${empleado.apellido}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -93,7 +92,7 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   submodules: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

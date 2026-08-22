@@ -58,7 +58,7 @@ export function ExpenseConceptsSurface({ api }: ExpenseConceptsSurfaceProps): JS
 
 const ConceptoRow = memo(function ConceptoRow({ concepto }: { concepto: ConceptoGasto }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = concepto.estado === 'ACTIVO' ? '#34c759' : '#8e8e93';
+  const statusColor = concepto.estado === 'ACTIVO' ? theme.colors.success : theme.colors.neutral;
   return (
     <View accessible accessibilityLabel={`Concepto ${concepto.nombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

@@ -9,7 +9,6 @@ interface OffersSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { ACTIVA: '#34c759', INACTIVA: '#8e8e93', VENCIDA: '#ff3b30' };
 
 export function OffersSurface({ api }: OffersSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -60,7 +59,7 @@ export function OffersSurface({ api }: OffersSurfaceProps): JSX.Element {
 
 const OfertaRow = memo(function OfertaRow({ oferta }: { oferta: Oferta }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[oferta.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = oferta.estado === 'ACTIVA' ? theme.colors.success : oferta.estado === 'INACTIVA' ? theme.colors.neutral : oferta.estado === 'VENCIDA' ? theme.colors.destructive : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Oferta ${oferta.nombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -81,6 +80,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

@@ -9,7 +9,6 @@ interface ReferidosSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PENDIENTE: '#ff9500', ACTIVO: '#34c759', COMPLETADO: '#007aff' };
 
 export function ReferidosSurface({ api }: ReferidosSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -62,7 +61,7 @@ export function ReferidosSurface({ api }: ReferidosSurfaceProps): JSX.Element {
 
 const ReferidoRow = memo(function ReferidoRow({ referido }: { referido: Referido }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[referido.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = referido.estado === 'PENDIENTE' ? theme.colors.warning : referido.estado === 'ACTIVO' ? theme.colors.success : referido.estado === 'COMPLETADO' ? theme.colors.tint : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Referido ${referido.clienteNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>

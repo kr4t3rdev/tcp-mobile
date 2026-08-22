@@ -9,7 +9,6 @@ interface ProductionSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PENDIENTE: '#ff9500', EN_PROCESO: '#007aff', COMPLETADA: '#34c759', CANCELADA: '#ff3b30' };
 
 export function ProductionSurface({ api }: ProductionSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -64,7 +63,7 @@ export function ProductionSurface({ api }: ProductionSurfaceProps): JSX.Element 
 
 const ProduccionRow = memo(function ProduccionRow({ produccion }: { produccion: Produccion }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[produccion.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = produccion.estado === 'PENDIENTE' ? theme.colors.warning : produccion.estado === 'EN_PROCESO' ? theme.colors.tint : produccion.estado === 'COMPLETADA' ? theme.colors.success : produccion.estado === 'CANCELADA' ? theme.colors.destructive : theme.colors.secondaryLabel;
   const progreso = produccion.cantidadPlaneada > 0 ? (produccion.cantidadProducida / produccion.cantidadPlaneada) * 100 : 0;
   return (
     <View accessible accessibilityLabel={`Producción ${produccion.productoNombre}`} style={styles.row}>
@@ -73,7 +72,7 @@ const ProduccionRow = memo(function ProduccionRow({ produccion }: { produccion: 
         <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{produccion.estado}</Text></View>
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Producido: {produccion.cantidadProducida} / Planeado: {produccion.cantidadPlaneada}</Text>
-      <View style={styles.progressBar}>
+      <View style={[styles.progressBar, { backgroundColor: theme.colors.separator }]}>
         <View style={[styles.progressFill, { width: `${Math.min(progreso, 100)}%`, backgroundColor: statusColor }]} />
       </View>
       <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Fecha: {produccion.fechaInicio}</Text>
@@ -89,8 +88,8 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  progressBar: { height: 6, backgroundColor: '#e5e5ea', borderRadius: 3, overflow: 'hidden' },
+  progressBar: { height: 6, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3 },
 });

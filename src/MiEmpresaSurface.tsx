@@ -66,7 +66,7 @@ export function MiEmpresaSurface({ api }: MiEmpresaSurfaceProps): JSX.Element {
 
 function InfoRow({ label, value, theme }: { label: string; value?: string; theme: any }): JSX.Element {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { borderBottomColor: theme.colors.separator }]}>
       <Text style={[styles.label, { color: theme.colors.secondaryLabel }]}>{label}</Text>
       <Text style={[styles.value, { color: theme.colors.label }]}>{value || '-'}</Text>
     </View>
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   form: { gap: 12 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 8 },
   info: { gap: 8 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#e5e5ea' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1 },
   label: { fontSize: 15 },
   value: { fontSize: 15, fontWeight: '500' },
 });

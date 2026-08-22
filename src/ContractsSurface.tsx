@@ -9,7 +9,6 @@ interface ContractsSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { ACTIVO: '#34c759', FINALIZADO: '#007aff', CANCELADO: '#ff3b30' };
 
 export function ContractsSurface({ api }: ContractsSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -60,7 +59,7 @@ export function ContractsSurface({ api }: ContractsSurfaceProps): JSX.Element {
 
 const ContratoRow = memo(function ContratoRow({ contrato }: { contrato: Contrato }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[contrato.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = contrato.estado === 'ACTIVO' ? theme.colors.success : contrato.estado === 'FINALIZADO' ? theme.colors.tint : contrato.estado === 'CANCELADO' ? theme.colors.destructive : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Contrato ${contrato.titulo}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -82,6 +81,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

@@ -96,7 +96,7 @@ function StockRow({ product }: StockRowProps): JSX.Element {
   const stockColor = stock === 0
     ? theme.colors.destructive
     : stock <= 10
-      ? '#ff9500'
+      ? theme.colors.warning
       : theme.colors.tint;
 
   return (
@@ -106,7 +106,7 @@ function StockRow({ product }: StockRowProps): JSX.Element {
         <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>${product.precio?.toLocaleString('es-CU') ?? '0'}</Text>
       </View>
       <View style={[styles.stockBadge, { backgroundColor: stockColor }]}>
-        <Text style={styles.stockText}>{stock}</Text>
+        <Text style={[styles.stockText, { color: theme.colors.onTint }]}>{stock}</Text>
       </View>
     </View>
   );
@@ -120,5 +120,5 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1, gap: 2 },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   stockBadge: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginLeft: 12 },
-  stockText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
+  stockText: { fontSize: 14, fontWeight: '600' },
 });

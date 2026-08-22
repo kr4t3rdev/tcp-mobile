@@ -9,7 +9,6 @@ interface PayrollSurfaceProps {
   onBack?: () => void;
 }
 
-const ESTADO_COLORS: Record<string, string> = { PENDIENTE: '#ff9500', PAGADA: '#34c759', ANULADA: '#ff3b30' };
 
 export function PayrollSurface({ api }: PayrollSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
@@ -64,7 +63,7 @@ export function PayrollSurface({ api }: PayrollSurfaceProps): JSX.Element {
 
 const NominaRow = memo(function NominaRow({ item }: { item: NominaItem }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = ESTADO_COLORS[item.estado] ?? theme.colors.secondaryLabel;
+  const statusColor = item.estado === 'PENDIENTE' ? theme.colors.warning : item.estado === 'PAGADA' ? theme.colors.success : item.estado === 'ANULADA' ? theme.colors.destructive : theme.colors.secondaryLabel;
   return (
     <View accessible accessibilityLabel={`Nómina ${item.empleadoNombre}`} style={styles.row}>
       <View style={styles.rowHeader}>
@@ -85,6 +84,6 @@ const styles = StyleSheet.create({
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
-  badgeText: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });
