@@ -95,12 +95,17 @@ describe('providersApiClient', () => {
 
 describe('isUnauthorizedResponse', () => {
   it('returns true for 401 error', () => {
-    const error = { status: 401 };
+    const error = { response: { status: 401 } };
+    expect(isUnauthorizedResponse(error)).toBe(true);
+  });
+
+  it('returns true for 403 error', () => {
+    const error = { response: { status: 403 } };
     expect(isUnauthorizedResponse(error)).toBe(true);
   });
 
   it('returns false for other errors', () => {
-    const error = { status: 500 };
+    const error = { response: { status: 500 } };
     expect(isUnauthorizedResponse(error)).toBe(false);
   });
 

@@ -1,4 +1,5 @@
 import { Configuration } from '../sdks/mobile-v1/typescript/src/runtime';
+import type { FetchAPI } from '../sdks/mobile-v1/typescript/src/runtime';
 import { ProvidersApi } from '../sdks/mobile-v1/typescript/src/apis/ProvidersApi';
 import type { Provider } from '../sdks/mobile-v1/typescript/src/models/Provider';
 import type { GetProvidersResponse } from '../sdks/mobile-v1/typescript/src/models/GetProvidersResponse';
@@ -6,6 +7,10 @@ import type { GetProvidersByIdResponse } from '../sdks/mobile-v1/typescript/src/
 import type { PostProvidersCreateResponse } from '../sdks/mobile-v1/typescript/src/models/PostProvidersCreateResponse';
 import type { PutProvidersByIdUpdateResponse } from '../sdks/mobile-v1/typescript/src/models/PutProvidersByIdUpdateResponse';
 import type { DeleteProvidersByIdResponse } from '../sdks/mobile-v1/typescript/src/models/DeleteProvidersByIdResponse';
+import { normalizeBasePath } from './sdk-client';
+import { isUnauthorizedResponse, type UnauthorizedHandler } from './business-api';
+
+export { isUnauthorizedResponse } from './business-api';
 
 export interface ProvidersApiClient {
   list(): Promise<GetProvidersResponse>;
@@ -20,13 +25,11 @@ export interface ProvidersListResult {
   total: number;
 }
 
-export function isUnauthorizedResponse(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false;
-  return 'status' in error && (error as { status: unknown }).status === 401;
-}
-
-function safelyCall<T>(fn: () => Promise<T>): Promise<T> {
-  return fn();
+function safelyCall<T>(fn: () => Promise<T>, onUnauthorized?: UnauthorizedHandler): Promise<T> {
+  return fn().catch((error) => {
+    if (isUnauthorizedResponse(error)) onUnauthorized?.();
+    throw error;
+  });
 }
 
 export function providersApiClient(raw: {
@@ -66,19 +69,21 @@ export function providersApiClient(raw: {
 export function createGeneratedProvidersApi(
   baseUrl: string,
   getToken: () => Promise<string>,
-  _onUnauthorized?: () => void,
-  handleUnauthorized?: () => void,
+  onUnauthorized?: UnauthorizedHandler,
+  _handleUnauthorized?: () => void,
+  fetchApi?: FetchAPI,
 ): ProvidersApiClient {
   const api = new ProvidersApi(new Configuration({
-    basePath: baseUrl,
+    basePath: normalizeBasePath(baseUrl),
     accessToken: async () => getToken(),
+    fetchApi,
   }));
 
   return {
-    list: () => safelyCall(() => api.mobileGetProviders()),
-    getById: (params) => safelyCall(() => api.mobileGetProvidersById(params)),
-    create: (params) => safelyCall(() => api.mobilePostProvidersCreate({ postProvidersCreateRequest: params })),
-    update: (id, params) => safelyCall(() => api.mobilePutProvidersByIdUpdate({ id, putProvidersByIdUpdateRequest: params })),
-    remove: (id) => safelyCall(() => api.mobileDeleteProvidersById({ id })),
+    list: () => safelyCall(() => api.mobileGetProviders(), onUnauthorized),
+    getById: (params) => safelyCall(() => api.mobileGetProvidersById(params), onUnauthorized),
+    create: (params) => safelyCall(() => api.mobilePostProvidersCreate({ postProvidersCreateRequest: params }), onUnauthorized),
+    update: (id, params) => safelyCall(() => api.mobilePutProvidersByIdUpdate({ id, putProvidersByIdUpdateRequest: params }), onUnauthorized),
+    remove: (id) => safelyCall(() => api.mobileDeleteProvidersById({ id }), onUnauthorized),
   };
 }
