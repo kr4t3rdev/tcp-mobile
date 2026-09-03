@@ -23,6 +23,8 @@ export function createGeneratedAuthClient(
 
   return {
     login: async (email, password) => api.mobilePostAuthLogin({ loginRequest: { email, password } }),
+    register: async (name, email, password) =>
+      api.mobilePostAuthRegister({ registerRequest: { name, email, password } }),
     refresh: async (refreshToken) => api.mobilePostAuthRefresh({ refreshRequest: { refreshToken } }),
     switchTenant: async (tenantId, accessToken) => {
       const tenantApi = new AuthApi(new Configuration({

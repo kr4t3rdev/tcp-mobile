@@ -33,6 +33,7 @@ class MemoryStorage implements SecureSessionStorage {
 function createClient(overrides: Partial<AuthClient> = {}): AuthClient {
   return {
     login: vi.fn(async () => session('access-1', 'refresh-1')),
+    register: vi.fn(async () => ({ message: 'Revisá tu correo', success: true })),
     refresh: vi.fn(async () => pair('access-2', 'refresh-2')),
     switchTenant: vi.fn(async () => ({ ...pair('access-3', 'refresh-3'), tenantId: 'tenant-2' })),
     logout: vi.fn(async () => undefined),
@@ -82,6 +83,38 @@ describe('SessionManager', () => {
     expect(storage.writes).toEqual(['refresh-1', '']);
     expect(JSON.stringify(logs)).not.toContain('access-1');
     expect(JSON.stringify(logs)).not.toContain('refresh-1');
+  });
+
+  it('registers without creating a session or persisting credentials', async () => {
+    const client = createClient();
+    const manager = new SessionManager({ client, storage });
+
+    const result = await manager.register('Ana Pérez', 'ana@example.com', 'secreta123');
+
+    expect(result).toEqual({ message: 'Revisá tu correo', success: true });
+    expect(client.register).toHaveBeenCalledWith('Ana Pérez', 'ana@example.com', 'secreta123');
+    expect(manager.getAccessToken()).toBeNull();
+    expect(storage.value).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain('secreta123');
+  });
+
+  it('surfaces the server message when registration fails', async () => {
+    const serverResponse = new Response(
+      JSON.stringify({ error: 'El usuario ya existe', code: 'USER_EXISTS' }),
+      { status: 409, headers: { 'Content-Type': 'application/json' } },
+    );
+    const client = createClient({
+      register: vi.fn(async () => {
+        throw Object.assign(new Error('Response returned an error code'), { response: serverResponse });
+      }),
+    });
+    const manager = new SessionManager({ client, storage });
+
+    const rejection = await manager.register('Ana Pérez', 'ana@example.com', 'secreta123').catch((error) => error);
+
+    expect(rejection).toBeInstanceOf(SessionAuthError);
+    expect(rejection.info).toEqual({ message: 'El usuario ya existe', code: 'USER_EXISTS' });
+    expect(manager.getAccessToken()).toBeNull();
   });
 
   it('keeps explicit light and dark theme tokens in the native app', () => {

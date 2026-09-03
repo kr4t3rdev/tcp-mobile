@@ -23,4 +23,24 @@ describe('generated SDK adapter', () => {
 
     expect(requestedUrl).toBe('https://example.test/api/mobile/v1/auth/login');
   });
+
+  it('posts registration to the mobile register endpoint', async () => {
+    let requestedUrl = '';
+    let requestedBody = '';
+    const fetchApi = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      requestedUrl = String(input);
+      requestedBody = typeof init?.body === 'string' ? init.body : '';
+      return new Response(JSON.stringify({ message: 'ok', success: true }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+
+    const result = await createGeneratedAuthClient('https://example.test', () => null, fetchApi)
+      .register('Ana Pérez', 'ana@example.com', 'secreta123');
+
+    expect(requestedUrl).toBe('https://example.test/api/mobile/v1/auth/register');
+    expect(requestedBody).toContain('ana@example.com');
+    expect(result).toEqual({ message: 'ok', success: true });
+  });
 });

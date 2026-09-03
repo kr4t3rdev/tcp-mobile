@@ -30,7 +30,10 @@ export function AppButton({ label, onPress, disabled = false, variant = 'primary
       onPress={() => {
         if (!disabled) onPress();
       }}
-      style={[styles.button, { backgroundColor, opacity: disabled ? 0.5 : 1 }]}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor, opacity: disabled ? 0.5 : pressed ? 0.75 : 1 },
+      ]}
     >
       <Text style={[styles.label, { color: foreground }]}>{label}</Text>
     </Pressable>

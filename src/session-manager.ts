@@ -1,6 +1,7 @@
 import type {
   AuthSession,
   AuthenticatedUser,
+  RegisterResponse,
   SwitchTenantResponse,
   TokenPair,
 } from '../sdks/mobile-v1/typescript/src/models';
@@ -12,6 +13,7 @@ export interface SecureSessionStorage {
 
 export interface AuthClient {
   login(email: string, password: string): Promise<AuthSession>;
+  register(name: string, email: string, password: string): Promise<RegisterResponse>;
   refresh(refreshToken: string): Promise<TokenPair>;
   switchTenant(tenantId: string, accessToken: string): Promise<SwitchTenantResponse>;
   logout(accessToken: string): Promise<void>;
@@ -83,9 +85,26 @@ export class SessionManager {
   }
 
   /**
-   * @description Restores a session by rotating the persisted refresh token.
-   * @returns {Promise<SessionSnapshot | null>} Restored session or null without a stored token.
+   * @description Registers a new account without creating a session.
+   * Mirrors the web flow: the account stays inactive until email
+   * verification, onboarding, and approval complete.
+   * @param {string} name - Full name.
+   * @param {string} email - Account email.
+   * @param {string} password - Account password, never persisted by this manager.
+   * @returns {Promise<RegisterResponse>} Registration result message.
    */
+  async register(name: string, email: string, password: string): Promise<RegisterResponse> {
+    try {
+      return await this.client.register(name, email, password);
+    } catch (error) {
+      throw await this.sessionExpiredError(error);
+    }
+  }
+
+  /**
+    * @description Restores a session by rotating the persisted refresh token.
+    * @returns {Promise<SessionSnapshot | null>} Restored session or null without a stored token.
+    */
   async restore(): Promise<SessionSnapshot | null> {
     const refreshToken = await this.storage.getRefreshToken();
     if (!refreshToken) return null;

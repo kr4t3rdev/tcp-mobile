@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from 'react';
-import { SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import type { AuthenticatedUser } from './sdks/mobile-v1/typescript/src/models';
 import { createAppSessionManager } from './src/app-session';
-import { SessionAuthError } from './src/session-manager';
 import { AdminPanel } from './src/AdminPanel';
 import { BusinessShell } from './src/BusinessShell';
+import { WelcomeScreen, LoginScreen, RegisterScreen } from './src/screens';
 import { createGeneratedAdminApi } from './src/admin-api';
 import { createGeneratedBusinessApi } from './src/business-api';
 import { createGeneratedSalesApi } from './src/sales-api';
@@ -41,7 +41,6 @@ import { createGeneratedLicensesApi } from './src/licenses-api';
 import { createPlanesApiClient } from './src/plans-api';
 import { createGeneratedDashboardApi } from './src/dashboard-api';
 import { createAccountingClients } from './src/accounting-clients';
-import { AppButton } from './src/components';
 import { AppearanceProvider, createSecureAppearanceStorage, useAppearance } from './src/theme';
 
 /**
@@ -64,9 +63,7 @@ function AppRoot(): JSX.Element {
   const { theme } = useAppearance();
   const apiBaseUrl = String(Constants.expoConfig?.extra?.apiBaseUrl ?? '');
   const [status, setStatus] = useState<'loading' | 'signed-out' | 'signed-in' | 'error'>('loading');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
+  const [authScreen, setAuthScreen] = useState<'welcome' | 'login' | 'register'>('welcome');
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
   const manager = useMemo(() => apiBaseUrl ? createAppSessionManager(apiBaseUrl) : null, [apiBaseUrl]);
   const handleUnauthorized = useCallback(async () => {
@@ -74,7 +71,7 @@ function AppRoot(): JSX.Element {
     await manager.clearLocalSession();
     setCurrentUser(null);
     setStatus('signed-out');
-    setMessage('La sesión ya no es válida. Inicia sesión nuevamente.');
+    setAuthScreen('welcome');
   }, [manager]);
   const businessApi = useMemo(() => manager && apiBaseUrl
     ? createGeneratedBusinessApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
@@ -111,8 +108,24 @@ function AppRoot(): JSX.Element {
   const transfersApi = useMemo(() => manager && apiBaseUrl ? createTransfersApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const mermasApi = useMemo(() => manager && apiBaseUrl ? createMermasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const comprasApi = useMemo(() => manager && apiBaseUrl ? createComprasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
-  const facturasApi = useMemo(() => manager && apiBaseUrl ? createFacturasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
-  const ofertasApi = useMemo(() => manager && apiBaseUrl ? createOfertasApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const facturasApi = useMemo(() => manager && apiBaseUrl
+    ? createFacturasApiClient(
+      apiBaseUrl,
+      getTokenAsync,
+      undefined,
+      handleUnauthorized,
+      httpOptions,
+    )
+    : null, [apiBaseUrl, manager, getTokenAsync, handleUnauthorized, httpOptions]);
+  const ofertasApi = useMemo(() => manager && apiBaseUrl
+    ? createOfertasApiClient(
+      apiBaseUrl,
+      getTokenAsync,
+      undefined,
+      handleUnauthorized,
+      httpOptions,
+    )
+    : null, [apiBaseUrl, manager, getTokenAsync, handleUnauthorized, httpOptions]);
   const serviciosApi = useMemo(() => manager && apiBaseUrl ? createServiciosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const contratosApi = useMemo(() => manager && apiBaseUrl ? createContratosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const empleadosApi = useMemo(() => manager && apiBaseUrl ? createEmpleadosApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
@@ -137,15 +150,13 @@ function AppRoot(): JSX.Element {
     if (!manager) return;
     await manager.logout();
     setCurrentUser(null);
-    setEmail('');
-    setPassword('');
+    setAuthScreen('welcome');
     setStatus('signed-out');
   }, [manager]);
 
   useEffect(() => {
     if (!manager) {
       setStatus('error');
-      setMessage('Configura EXPO_PUBLIC_API_BASE_URL para iniciar la aplicación.');
       return;
     }
     manager.restore().then((session) => {
@@ -157,12 +168,11 @@ function AppRoot(): JSX.Element {
       }
     }).catch(() => {
       setStatus('signed-out');
-      setMessage('La sesión ya no es válida. Inicia sesión nuevamente.');
     });
   }, [manager]);
 
   if (status === 'loading') return <StatusScreen message="Cargando sesión…" />;
-  if (status === 'error') return <StatusScreen message={message} />;
+  if (status === 'error') return <StatusScreen message="Configura EXPO_PUBLIC_API_BASE_URL para iniciar la aplicación." />;
   if (status === 'signed-in' && currentUser && businessApi && salesApi && productsApi && clientsApi && providersApi && warehousesApi && adminApi && accountingClients
     && categoriesApi && unitsApi && transfersApi && mermasApi && comprasApi && facturasApi && ofertasApi && serviciosApi && contratosApi
     && empleadosApi && asistenciaApi && vacacionesApi && nominaApi && gastosApi && conceptosGastoApi && produccionApi
@@ -211,43 +221,35 @@ function AppRoot(): JSX.Element {
     );
   }
 
+  if (authScreen === 'login' && manager) {
+    return (
+      <LoginScreen
+        manager={manager}
+        onLogin={(user) => {
+          setCurrentUser(user);
+          setStatus('signed-in');
+        }}
+        onBack={() => setAuthScreen('welcome')}
+        onRegister={() => setAuthScreen('register')}
+      />
+    );
+  }
+
+  if (authScreen === 'register' && manager) {
+    return (
+      <RegisterScreen
+        manager={manager}
+        onBack={() => setAuthScreen('welcome')}
+        onLogin={() => setAuthScreen('login')}
+      />
+    );
+  }
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View style={styles.content}>
-        <Text style={[styles.title, { color: theme.colors.label }]}>TCP Mobile</Text>
-        <TextInput
-          accessibilityLabel="Correo electrónico"
-          autoCapitalize="none"
-          onChangeText={setEmail}
-          placeholder="Correo electrónico"
-          placeholderTextColor={theme.colors.placeholder}
-          style={[styles.input, { borderColor: theme.colors.separator, color: theme.colors.label }]}
-          value={email}
-        />
-        <TextInput
-          accessibilityLabel="Contraseña"
-          onChangeText={setPassword}
-          placeholder="Contraseña"
-          placeholderTextColor={theme.colors.placeholder}
-          secureTextEntry
-          style={[styles.input, { borderColor: theme.colors.separator, color: theme.colors.label }]}
-          value={password}
-        />
-        <AppButton label="Iniciar sesión" onPress={() => {
-          if (!manager) return;
-          setMessage('');
-          setStatus('loading');
-          manager.login(email, password).then((session) => {
-            setCurrentUser(session.user);
-            setStatus('signed-in');
-          }).catch((error: unknown) => {
-            setStatus('signed-out');
-            setMessage(loginErrorMessage(error));
-          });
-        }} />
-        {message ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.colors.destructive }]}>{message}</Text> : null}
-      </View>
-    </SafeAreaView>
+    <WelcomeScreen
+      onLogin={() => setAuthScreen('login')}
+      onRegister={() => setAuthScreen('register')}
+    />
   );
 }
 
@@ -271,24 +273,8 @@ function StatusScreen({ message }: StatusScreenProps): JSX.Element {
   );
 }
 
-/**
- * @description Builds a user-facing login error from a session manager failure.
- * @param {unknown} error - Rejected session manager login error.
- * @returns {string} Server message with its code when available, or a safe fallback.
- */
-function loginErrorMessage(error: unknown): string {
-  if (error instanceof SessionAuthError) {
-    const { message, code } = error.info;
-    return code ? `${message} (${code})` : message;
-  }
-  return 'No se pudo iniciar sesión. Verifica tus datos.';
-}
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { flex: 1, justifyContent: 'center', gap: 16, padding: 24 },
-  error: { marginTop: 12 },
-  input: { borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, fontSize: 17, minHeight: 44, paddingHorizontal: 12 },
   status: { fontSize: 17, textAlign: 'center' },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 12 },
 });

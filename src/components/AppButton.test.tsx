@@ -12,7 +12,10 @@ describe('AppButton', () => {
 
     expect(getByText('Crear venta')).toBeOnTheScreen();
     const button = getByRole('button');
-    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#007aff');
+    const style = typeof button.props.style === 'function'
+      ? button.props.style({ pressed: false })
+      : button.props.style;
+    expect(StyleSheet.flatten(style).backgroundColor).toBe('#007aff');
   });
 
   it('fires onPress when pressed', () => {
