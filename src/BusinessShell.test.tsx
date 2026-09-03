@@ -25,17 +25,13 @@ import type { NominaApiClient } from './payroll-api';
 import type { GastosApiClient } from './expenses-api';
 import type { ConceptosGastoApiClient } from './expense-concepts-api';
 import type { ProduccionApiClient } from './production-api';
-import type { CuentasBancariasApiClient } from './bank-accounts-api';
-import type { CuentasXCobrarApiClient } from './accounts-receivable-api';
-import type { CuentasXPagarApiClient } from './accounts-payable-api';
-import type { ExchangeConverterApiClient } from './exchange-converter-api';
-import type { AnticiposApiClient } from './advances-api';
+import type { PlanesApiClient } from './plans-api';
+import type { DashboardApiClient } from './dashboard-api';
 import type { MiEmpresaApiClient } from './company-api';
 import type { UsuariosApiClient } from './users-api';
 import type { ReferidosApiClient } from './referrals-api';
 import type { LicenciasApiClient } from './licenses-api';
-import type { PlanesApiClient } from './plans-api';
-import type { DashboardApiClient } from './dashboard-api';
+import type { AccountingClients } from './accounting-clients';
 import { BusinessShell } from './BusinessShell';
 import { useBusinessSurface } from './use-business-surface';
 
@@ -127,6 +123,18 @@ function stub<T>(): T {
   return sharedStub as unknown as T;
 }
 
+const accountingClients: AccountingClients = {
+  banking: stub<AccountingClients['banking']>(),
+  reconciliation: stub<AccountingClients['reconciliation']>(),
+  receivablesPayables: stub<AccountingClients['receivablesPayables']>(),
+  cashFinancing: stub<AccountingClients['cashFinancing']>(),
+  advances: stub<AccountingClients['advances']>(),
+  capital: stub<AccountingClients['capital']>(),
+  exchange: stub<AccountingClients['exchange']>(),
+  paymentTypes: stub<AccountingClients['paymentTypes']>(),
+  logs: stub<AccountingClients['logs']>(),
+};
+
 function renderShell() {
   return renderWithAppearance(
     <BusinessShell
@@ -152,11 +160,7 @@ function renderShell() {
       gastosApi={stub<GastosApiClient>()}
       conceptosGastoApi={stub<ConceptosGastoApiClient>()}
       produccionApi={stub<ProduccionApiClient>()}
-      bankAccountsApi={stub<CuentasBancariasApiClient>()}
-      accountsReceivableApi={stub<CuentasXCobrarApiClient>()}
-      accountsPayableApi={stub<CuentasXPagarApiClient>()}
-      exchangeApi={stub<ExchangeConverterApiClient>()}
-      advancesApi={stub<AnticiposApiClient>()}
+      accountingClients={accountingClients}
       companyApi={stub<MiEmpresaApiClient>()}
       usersApi={stub<UsuariosApiClient>()}
       referralsApi={stub<ReferidosApiClient>()}
@@ -230,6 +234,19 @@ describe('BusinessShell', () => {
     );
     expect(selectedTabs).toHaveLength(1);
     expect(selectedTabs[0].props.accessibilityLabel).toBe('Contabilidad');
+  });
+
+  it('shows the six accounting modules when Contabilidad is selected', () => {
+    const { getByRole, getByText } = renderShell();
+
+    fireEvent.press(getByRole('tab', { name: 'Contabilidad' }));
+
+    expect(getByText('Bancos')).toBeOnTheScreen();
+    expect(getByText('Reconciliaciones')).toBeOnTheScreen();
+    expect(getByText('Cuentas por cobrar y pagar')).toBeOnTheScreen();
+    expect(getByText('Préstamos y deudas')).toBeOnTheScreen();
+    expect(getByText('Anticipos')).toBeOnTheScreen();
+    expect(getByText('Configuración')).toBeOnTheScreen();
   });
 
   it('switches selection to Config when its tab is pressed', () => {

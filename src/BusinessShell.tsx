@@ -28,16 +28,11 @@ import type { UsuariosApiClient } from './users-api';
 import type { ReferidosApiClient } from './referrals-api';
 import type { LicenciasApiClient } from './licenses-api';
 import type { PlanesApiClient } from './plans-api';
-import type { CuentasBancariasApiClient } from './bank-accounts-api';
-import type { CuentasXCobrarApiClient } from './accounts-receivable-api';
-import type { CuentasXPagarApiClient } from './accounts-payable-api';
-import type { ExchangeConverterApiClient } from './exchange-converter-api';
-import type { AnticiposApiClient } from './advances-api';
 import type { DashboardApiClient } from './dashboard-api';
 import { DashboardSurface } from './DashboardSurface';
 import { GestionSurface } from './GestionSurface';
 import { AccionesSurface } from './AccionesSurface';
-import { ContabilidadSurface } from './ContabilidadSurface';
+import { AccountingShell } from './AccountingShell';
 import { ConfiguracionSurface } from './ConfiguracionSurface';
 import { ProductsSurface } from './ProductsSurface';
 import { ClientesSurface } from './ClientesSurface';
@@ -62,9 +57,6 @@ import { PayrollSurface } from './PayrollSurface';
 import { ExpensesSurface } from './ExpensesSurface';
 import { ExpenseConceptsSurface } from './ExpenseConceptsSurface';
 import { ProductionSurface } from './ProductionSurface';
-import { BankAccountsSurface } from './BankAccountsSurface';
-import { ExchangeSurface } from './ExchangeSurface';
-import { AdvancesSurface } from './AdvancesSurface';
 import { MiEmpresaSurface } from './MiEmpresaSurface';
 import { UsuariosSurface } from './UsuariosSurface';
 import { ReferidosSurface } from './ReferidosSurface';
@@ -97,11 +89,6 @@ interface BusinessShellProps {
   gastosApi: GastosApiClient;
   conceptosGastoApi: ConceptosGastoApiClient;
   produccionApi: ProduccionApiClient;
-  bankAccountsApi: CuentasBancariasApiClient;
-  accountsReceivableApi: CuentasXCobrarApiClient;
-  accountsPayableApi: CuentasXPagarApiClient;
-  exchangeApi: ExchangeConverterApiClient;
-  advancesApi: AnticiposApiClient;
   companyApi: MiEmpresaApiClient;
   usersApi: UsuariosApiClient;
   referralsApi: ReferidosApiClient;
@@ -110,7 +97,7 @@ interface BusinessShellProps {
   dashboardApi: DashboardApiClient;
   user: AuthenticatedUser;
   onLogout: () => void;
-  accountingClients?: AccountingClients;
+  accountingClients: AccountingClients;
 }
 
 export function BusinessShell({
@@ -136,11 +123,6 @@ export function BusinessShell({
   gastosApi,
   conceptosGastoApi,
   produccionApi,
-  bankAccountsApi,
-  accountsReceivableApi,
-  accountsPayableApi,
-  exchangeApi,
-  advancesApi,
   companyApi,
   usersApi,
   referralsApi,
@@ -155,7 +137,6 @@ export function BusinessShell({
   const [activeTab, setActiveTab] = useState<BusinessTab>('dashboard');
   const [gestionScreen, setGestionScreen] = useState<string>('menu');
   const [accionesScreen, setAccionesScreen] = useState<string>('menu');
-  const [contabilidadScreen, setContabilidadScreen] = useState<string>('menu');
   const [configuracionScreen, setConfiguracionScreen] = useState<string>('menu');
 
   useEffect(() => {
@@ -164,10 +145,6 @@ export function BusinessShell({
       () => {
         if (activeTab === 'gestion' && gestionScreen !== 'menu') return handleGestionBack(gestionScreen, setGestionScreen);
         if (activeTab === 'acciones' && accionesScreen !== 'menu') return handleAccionesBack(accionesScreen, setAccionesScreen);
-        if (activeTab === 'contabilidad' && contabilidadScreen !== 'menu') {
-          setContabilidadScreen('menu');
-          return true;
-        }
         if (activeTab === 'configuracion' && configuracionScreen !== 'menu') {
           setConfiguracionScreen('menu');
           return true;
@@ -176,7 +153,7 @@ export function BusinessShell({
       },
     );
     return () => subscription.remove();
-  }, [activeTab, gestionScreen, accionesScreen, contabilidadScreen, configuracionScreen]);
+  }, [activeTab, gestionScreen, accionesScreen, configuracionScreen]);
 
   const renderGestionScreen = (): JSX.Element => {
     switch (gestionScreen) {
@@ -227,22 +204,20 @@ export function BusinessShell({
     }
   };
 
-  const renderContabilidadScreen = (): JSX.Element => {
-    switch (contabilidadScreen) {
-      case 'bankAccounts': return <BankAccountsSurface api={bankAccountsApi} />;
-      case 'exchange': return <ExchangeSurface api={exchangeApi} />;
-      case 'advances': return <AdvancesSurface api={advancesApi} />;
-      default: return (
-        <ContabilidadSurface bankAccountsApi={bankAccountsApi} accountsReceivableApi={accountsReceivableApi}
-          accountsPayableApi={accountsPayableApi} exchangeApi={exchangeApi} advancesApi={advancesApi}
-          onSelectBankAccounts={() => setContabilidadScreen('bankAccounts')}
-          onSelectAccountsReceivable={() => setContabilidadScreen('accountsReceivable')}
-          onSelectAccountsPayable={() => setContabilidadScreen('accountsPayable')}
-          onSelectExchange={() => setContabilidadScreen('exchange')}
-          onSelectAdvances={() => setContabilidadScreen('advances')} />
-      );
-    }
-  };
+  const renderContabilidadScreen = (): JSX.Element => (
+    <AccountingShell
+      onSelectModule={() => {}}
+      bankingApi={accountingClients.banking}
+      reconciliationApi={accountingClients.reconciliation}
+      receivablesPayablesApi={accountingClients.receivablesPayables}
+      cashFinancingApi={accountingClients.cashFinancing}
+      advancesApi={accountingClients.advances}
+      exchangeApi={accountingClients.exchange}
+      paymentTypesApi={accountingClients.paymentTypes}
+      capitalApi={accountingClients.capital}
+      logsApi={accountingClients.logs}
+    />
+  );
 
   const renderConfiguracionScreen = (): JSX.Element => {
     switch (configuracionScreen) {
@@ -277,11 +252,11 @@ export function BusinessShell({
 
   return (
     <SafeAreaView style={[styles.shell, { backgroundColor: theme.colors.background }]}>
-      <AnimatedSurface key={activeTab + gestionScreen + accionesScreen + contabilidadScreen + configuracionScreen}>
+      <AnimatedSurface key={activeTab + gestionScreen + accionesScreen + configuracionScreen}>
         {renderActiveScreen()}
       </AnimatedSurface>
       <TabBar tabs={BUSINESS_TABS} activeTab={activeTab} onSelect={(tab) => {
-        setActiveTab(tab); setGestionScreen('menu'); setAccionesScreen('menu'); setContabilidadScreen('menu'); setConfiguracionScreen('menu');
+        setActiveTab(tab); setGestionScreen('menu'); setAccionesScreen('menu'); setConfiguracionScreen('menu');
       }} />
     </SafeAreaView>
   );
