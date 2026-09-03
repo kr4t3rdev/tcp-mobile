@@ -1,8 +1,8 @@
-import type { Provider } from '../sdks/mobile-v1/typescript/src/models/Provider';
+import type { Proveedor } from '../sdks/mobile-v1/typescript/src/models/Proveedor';
 import type { ProvidersApiClient } from './providers-api';
 
 export interface ProviderSurface {
-  providers: Provider[];
+  providers: Proveedor[];
   totalProviders: number;
   withContact: number;
   withContract: number;

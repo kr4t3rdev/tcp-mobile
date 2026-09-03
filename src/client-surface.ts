@@ -1,8 +1,8 @@
-import type { Client } from '../sdks/mobile-v1/typescript/src/models/Client';
+import type { Cliente } from '../sdks/mobile-v1/typescript/src/models/Cliente';
 import type { ClientsApiClient } from './clients-api';
 
 export interface ClientSurface {
-  clients: Client[];
+  clients: Cliente[];
   totalClients: number;
   isLoading: boolean;
   error: Error | null;
@@ -10,7 +10,7 @@ export interface ClientSurface {
 }
 
 export async function loadClientSurface(api: ClientsApiClient): Promise<{
-  clients: Client[];
+  clients: Cliente[];
   totalClients: number;
 }> {
   const [clientsResult] = await Promise.allSettled([

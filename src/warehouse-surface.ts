@@ -1,8 +1,8 @@
-import type { Warehouse } from '../sdks/mobile-v1/typescript/src/models/Warehouse';
+import type { Almacen } from '../sdks/mobile-v1/typescript/src/models/Almacen';
 import type { WarehousesApiClient } from './warehouses-api';
 
 export interface WarehouseSurface {
-  warehouses: Warehouse[];
+  warehouses: Almacen[];
   totalWarehouses: number;
 }
 

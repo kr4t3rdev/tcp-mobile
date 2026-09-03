@@ -1,27 +1,24 @@
 import { Configuration } from '../sdks/mobile-v1/typescript/src/runtime';
 import type { FetchAPI } from '../sdks/mobile-v1/typescript/src/runtime';
 import { ProvidersApi } from '../sdks/mobile-v1/typescript/src/apis/ProvidersApi';
-import type { Provider } from '../sdks/mobile-v1/typescript/src/models/Provider';
-import type { GetProvidersResponse } from '../sdks/mobile-v1/typescript/src/models/GetProvidersResponse';
-import type { GetProvidersByIdResponse } from '../sdks/mobile-v1/typescript/src/models/GetProvidersByIdResponse';
-import type { PostProvidersCreateResponse } from '../sdks/mobile-v1/typescript/src/models/PostProvidersCreateResponse';
-import type { PutProvidersByIdUpdateResponse } from '../sdks/mobile-v1/typescript/src/models/PutProvidersByIdUpdateResponse';
-import type { DeleteProvidersByIdResponse } from '../sdks/mobile-v1/typescript/src/models/DeleteProvidersByIdResponse';
+import type { Proveedor } from '../sdks/mobile-v1/typescript/src/models/Proveedor';
+import type { ProveedorListResponse } from '../sdks/mobile-v1/typescript/src/models/ProveedorListResponse';
+import type { ProveedorDeleteResponse } from '../sdks/mobile-v1/typescript/src/models/ProveedorDeleteResponse';
 import { normalizeBasePath } from './sdk-client';
 import { isUnauthorizedResponse, type UnauthorizedHandler } from './business-api';
 
 export { isUnauthorizedResponse } from './business-api';
 
 export interface ProvidersApiClient {
-  list(): Promise<GetProvidersResponse>;
-  getById(params: { id: string }): Promise<GetProvidersByIdResponse>;
-  create(params: { nombre: string; contacto?: string | null; direccion?: string | null; telefono?: string | null; cuentaCUP?: string | null; cuentaUSD?: string | null; logo?: string | null; contrato?: string | null }): Promise<PostProvidersCreateResponse>;
-  update(id: string, params: { nombre?: string; contacto?: string | null; direccion?: string | null; telefono?: string | null; cuentaCUP?: string | null; cuentaUSD?: string | null; logo?: string | null; contrato?: string | null }): Promise<PutProvidersByIdUpdateResponse>;
-  remove(id: string): Promise<DeleteProvidersByIdResponse>;
+  list(): Promise<ProveedorListResponse>;
+  getById(params: { id: string }): Promise<Proveedor>;
+  create(params: { nombre: string; contacto?: string | null; direccion?: string | null; telefono?: string | null; cuentaCUP?: string | null; cuentaUSD?: string | null; logo?: string | null; contrato?: string | null }): Promise<Proveedor>;
+  update(id: string, params: { nombre?: string; contacto?: string | null; direccion?: string | null; telefono?: string | null; cuentaCUP?: string | null; cuentaUSD?: string | null; logo?: string | null; contrato?: string | null }): Promise<Proveedor>;
+  remove(id: string): Promise<ProveedorDeleteResponse>;
 }
 
 export interface ProvidersListResult {
-  items: Provider[];
+  items: Proveedor[];
   total: number;
 }
 
@@ -33,11 +30,11 @@ function safelyCall<T>(fn: () => Promise<T>, onUnauthorized?: UnauthorizedHandle
 }
 
 export function providersApiClient(raw: {
-  list(): Promise<GetProvidersResponse>;
-  getById(params: { id: string }): Promise<GetProvidersByIdResponse>;
-  create(params: { nombre: string }): Promise<PostProvidersCreateResponse>;
-  update(id: string, params: { nombre?: string }): Promise<PutProvidersByIdUpdateResponse>;
-  remove(id: string): Promise<DeleteProvidersByIdResponse>;
+  list(): Promise<ProveedorListResponse>;
+  getById(params: { id: string }): Promise<Proveedor>;
+  create(params: { nombre: string }): Promise<Proveedor>;
+  update(id: string, params: { nombre?: string }): Promise<Proveedor>;
+  remove(id: string): Promise<ProveedorDeleteResponse>;
 }): ProvidersApiClient {
   return {
     async list(): Promise<ProvidersListResult> {
@@ -48,19 +45,19 @@ export function providersApiClient(raw: {
       };
     },
 
-    async getById(params: { id: string }): Promise<GetProvidersByIdResponse> {
+    async getById(params: { id: string }): Promise<Proveedor> {
       return raw.getById(params);
     },
 
-    async create(params: { nombre: string }): Promise<PostProvidersCreateResponse> {
+    async create(params: { nombre: string }): Promise<Proveedor> {
       return raw.create(params);
     },
 
-    async update(id: string, params: { nombre?: string }): Promise<PutProvidersByIdUpdateResponse> {
+    async update(id: string, params: { nombre?: string }): Promise<Proveedor> {
       return raw.update(id, params);
     },
 
-    async remove(id: string): Promise<DeleteProvidersByIdResponse> {
+    async remove(id: string): Promise<ProveedorDeleteResponse> {
       return raw.remove(id);
     },
   };
@@ -82,8 +79,8 @@ export function createGeneratedProvidersApi(
   return {
     list: () => safelyCall(() => api.mobileGetProviders(), onUnauthorized),
     getById: (params) => safelyCall(() => api.mobileGetProvidersById(params), onUnauthorized),
-    create: (params) => safelyCall(() => api.mobilePostProvidersCreate({ postProvidersCreateRequest: params }), onUnauthorized),
-    update: (id, params) => safelyCall(() => api.mobilePutProvidersByIdUpdate({ id, putProvidersByIdUpdateRequest: params }), onUnauthorized),
+    create: (params) => safelyCall(() => api.mobilePostProvidersCreate({ proveedorCreateRequest: params }), onUnauthorized),
+    update: (id, params) => safelyCall(() => api.mobilePutProvidersById({ id, proveedorUpdateRequest: params }), onUnauthorized),
     remove: (id) => safelyCall(() => api.mobileDeleteProvidersById({ id }), onUnauthorized),
   };
 }

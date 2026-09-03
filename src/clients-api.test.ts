@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Client } from '../sdks/mobile-v1/typescript/src/models/Client';
-import type { GetClientsResponse } from '../sdks/mobile-v1/typescript/src/models/GetClientsResponse';
-import type { GetClientsByIdResponse } from '../sdks/mobile-v1/typescript/src/models/GetClientsByIdResponse';
-import type { PostClientsCreateResponse } from '../sdks/mobile-v1/typescript/src/models/PostClientsCreateResponse';
-import type { PutClientsByIdUpdateResponse } from '../sdks/mobile-v1/typescript/src/models/PutClientsByIdUpdateResponse';
-import type { DeleteClientsByIdResponse } from '../sdks/mobile-v1/typescript/src/models/DeleteClientsByIdResponse';
+import type { Cliente } from '../sdks/mobile-v1/typescript/src/models/Cliente';
+import type { ClienteListResponse } from '../sdks/mobile-v1/typescript/src/models/ClienteListResponse';
+import type { ClienteDeleteResponse } from '../sdks/mobile-v1/typescript/src/models/ClienteDeleteResponse';
 import type { ClientsApiClient, ClientsListResult } from './clients-api';
 import { isUnauthorizedResponse, clientsApiClient } from './clients-api';
 
@@ -21,11 +18,11 @@ function createMockApi(): ClientsApiClient {
 describe('clientsApiClient', () => {
   it('wraps list response into ClientsListResult', async () => {
     const api = createMockApi();
-    const items: Client[] = [
+    const items: Cliente[] = [
       { clienteId: 'c-1', nombre: 'Cliente A' },
       { clienteId: 'c-2', nombre: 'Cliente B' },
     ];
-    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items } as GetClientsResponse);
+    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items } as ClienteListResponse);
 
     const result = await clientsApiClient(api).list();
 
@@ -34,7 +31,7 @@ describe('clientsApiClient', () => {
 
   it('wraps empty list response', async () => {
     const api = createMockApi();
-    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items: [] } as GetClientsResponse);
+    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items: [] } as ClienteListResponse);
 
     const result = await clientsApiClient(api).list();
 
@@ -43,8 +40,8 @@ describe('clientsApiClient', () => {
 
   it('delegates getById to SDK', async () => {
     const api = createMockApi();
-    const client: Client = { clienteId: 'c-1', nombre: 'Test' };
-    (api.getById as ReturnType<typeof vi.fn>).mockResolvedValue(client as GetClientsByIdResponse);
+    const client: Cliente = { clienteId: 'c-1', nombre: 'Test' };
+    (api.getById as ReturnType<typeof vi.fn>).mockResolvedValue(client as Cliente);
 
     const result = await clientsApiClient(api).getById({ id: 'c-1' });
 
@@ -54,8 +51,8 @@ describe('clientsApiClient', () => {
 
   it('delegates create to SDK', async () => {
     const api = createMockApi();
-    const created: Client = { clienteId: 'c-new', nombre: 'New' };
-    (api.create as ReturnType<typeof vi.fn>).mockResolvedValue(created as PostClientsCreateResponse);
+    const created: Cliente = { clienteId: 'c-new', nombre: 'New' };
+    (api.create as ReturnType<typeof vi.fn>).mockResolvedValue(created as Cliente);
 
     const result = await clientsApiClient(api).create({ nombre: 'New' });
 
@@ -65,8 +62,8 @@ describe('clientsApiClient', () => {
 
   it('delegates update to SDK', async () => {
     const api = createMockApi();
-    const updated: Client = { clienteId: 'c-1', nombre: 'Updated' };
-    (api.update as ReturnType<typeof vi.fn>).mockResolvedValue(updated as PutClientsByIdUpdateResponse);
+    const updated: Cliente = { clienteId: 'c-1', nombre: 'Updated' };
+    (api.update as ReturnType<typeof vi.fn>).mockResolvedValue(updated as Cliente);
 
     const result = await clientsApiClient(api).update('c-1', { nombre: 'Updated' });
 
@@ -76,7 +73,7 @@ describe('clientsApiClient', () => {
 
   it('delegates remove to SDK', async () => {
     const api = createMockApi();
-    const deleted: DeleteClientsByIdResponse = { id: 'c-1', eliminado: true };
+    const deleted: ClienteDeleteResponse = { id: 'c-1', eliminado: true };
     (api.remove as ReturnType<typeof vi.fn>).mockResolvedValue(deleted);
 
     const result = await clientsApiClient(api).remove('c-1');

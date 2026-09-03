@@ -45,8 +45,8 @@ describe('licenses-api integration', () => {
       tenantId: 't-1',
       planId: 'p-1',
       estado: 'ACTIVA',
-      fechaInicio: '2026-01-01',
-      fechaFin: '2026-12-31',
+      fechaInicio: '2026-01-01T00:00:00.000Z',
+      fechaFin: '2026-12-31T00:00:00.000Z',
       usuariosMax: 10,
     });
 

@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Provider } from '../sdks/mobile-v1/typescript/src/models/Provider';
-import type { GetProvidersResponse } from '../sdks/mobile-v1/typescript/src/models/GetProvidersResponse';
-import type { GetProvidersByIdResponse } from '../sdks/mobile-v1/typescript/src/models/GetProvidersByIdResponse';
-import type { PostProvidersCreateResponse } from '../sdks/mobile-v1/typescript/src/models/PostProvidersCreateResponse';
-import type { PutProvidersByIdUpdateResponse } from '../sdks/mobile-v1/typescript/src/models/PutProvidersByIdUpdateResponse';
-import type { DeleteProvidersByIdResponse } from '../sdks/mobile-v1/typescript/src/models/DeleteProvidersByIdResponse';
+import type { Proveedor } from '../sdks/mobile-v1/typescript/src/models/Proveedor';
+import type { ProveedorListResponse } from '../sdks/mobile-v1/typescript/src/models/ProveedorListResponse';
+import type { ProveedorDeleteResponse } from '../sdks/mobile-v1/typescript/src/models/ProveedorDeleteResponse';
 import type { ProvidersApiClient, ProvidersListResult } from './providers-api';
 import { isUnauthorizedResponse, providersApiClient } from './providers-api';
 
@@ -21,11 +18,11 @@ function createMockApi(): ProvidersApiClient {
 describe('providersApiClient', () => {
   it('wraps list response into ProvidersListResult', async () => {
     const api = createMockApi();
-    const items: Provider[] = [
+    const items: Proveedor[] = [
       { vendorId: 'v-1', nombre: 'Proveedor A' },
       { vendorId: 'v-2', nombre: 'Proveedor B' },
     ];
-    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items } as GetProvidersResponse);
+    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items } as ProveedorListResponse);
 
     const result = await providersApiClient(api).list();
 
@@ -34,7 +31,7 @@ describe('providersApiClient', () => {
 
   it('wraps empty list response', async () => {
     const api = createMockApi();
-    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items: [] } as GetProvidersResponse);
+    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items: [] } as ProveedorListResponse);
 
     const result = await providersApiClient(api).list();
 
@@ -43,8 +40,8 @@ describe('providersApiClient', () => {
 
   it('delegates getById to SDK', async () => {
     const api = createMockApi();
-    const provider: Provider = { vendorId: 'v-1', nombre: 'Test' };
-    (api.getById as ReturnType<typeof vi.fn>).mockResolvedValue(provider as GetProvidersByIdResponse);
+    const provider: Proveedor = { vendorId: 'v-1', nombre: 'Test' };
+    (api.getById as ReturnType<typeof vi.fn>).mockResolvedValue(provider as Proveedor);
 
     const result = await providersApiClient(api).getById({ id: 'v-1' });
 
@@ -54,8 +51,8 @@ describe('providersApiClient', () => {
 
   it('delegates create to SDK', async () => {
     const api = createMockApi();
-    const created: Provider = { vendorId: 'v-new', nombre: 'New' };
-    (api.create as ReturnType<typeof vi.fn>).mockResolvedValue(created as PostProvidersCreateResponse);
+    const created: Proveedor = { vendorId: 'v-new', nombre: 'New' };
+    (api.create as ReturnType<typeof vi.fn>).mockResolvedValue(created as Proveedor);
 
     const result = await providersApiClient(api).create({ nombre: 'New' });
 
@@ -65,8 +62,8 @@ describe('providersApiClient', () => {
 
   it('delegates update to SDK', async () => {
     const api = createMockApi();
-    const updated: Provider = { vendorId: 'v-1', nombre: 'Updated' };
-    (api.update as ReturnType<typeof vi.fn>).mockResolvedValue(updated as PutProvidersByIdUpdateResponse);
+    const updated: Proveedor = { vendorId: 'v-1', nombre: 'Updated' };
+    (api.update as ReturnType<typeof vi.fn>).mockResolvedValue(updated as Proveedor);
 
     const result = await providersApiClient(api).update('v-1', { nombre: 'Updated' });
 
@@ -76,7 +73,7 @@ describe('providersApiClient', () => {
 
   it('delegates remove to SDK', async () => {
     const api = createMockApi();
-    const deleted: DeleteProvidersByIdResponse = { id: 'v-1', eliminado: true };
+    const deleted: ProveedorDeleteResponse = { id: 'v-1', eliminado: true };
     (api.remove as ReturnType<typeof vi.fn>).mockResolvedValue(deleted);
 
     const result = await providersApiClient(api).remove('v-1');

@@ -32,13 +32,23 @@ function mapLicencia(raw: AdminLicenseItem): Licencia {
     tenantId: raw.tenantId ?? '',
     planId: raw.planId ?? '',
     estado: raw.activa ? 'ACTIVA' : 'SUSPENDIDA',
-    fechaInicio: raw.inicio ?? '',
-    fechaFin: raw.expiracion ?? '',
+    fechaInicio: toISODateString(raw.inicio),
+    fechaFin: toISODateString(raw.expiracion),
     usuariosMax: raw.maxUsuarios ?? 0,
     usuariosActivos: 0,
     createdAt: '',
     updatedAt: '',
   };
+}
+
+/**
+ * @description Normalizes a generated date-time value to an ISO string.
+ * @param {Date | string | null | undefined} value - Generated model date.
+ * @returns {string} ISO string or empty string.
+ */
+function toISODateString(value: Date | string | null | undefined): string {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString();
+  return value ?? '';
 }
 
 /**

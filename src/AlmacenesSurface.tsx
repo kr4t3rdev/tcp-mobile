@@ -1,13 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Warehouse } from '../sdks/mobile-v1/typescript/src/models/Warehouse';
+import type { Almacen } from '../sdks/mobile-v1/typescript/src/models/Almacen';
 import type { WarehousesApiClient } from './warehouses-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface AlmacenesSurfaceProps {
   api: WarehousesApiClient;
-  onEdit?: (warehouse: Warehouse) => void;
+  onEdit?: (warehouse: Almacen) => void;
   onNew?: () => void;
 }
 
@@ -18,7 +18,7 @@ interface AlmacenesSurfaceProps {
  */
 export function AlmacenesSurface({ api, onEdit, onNew }: AlmacenesSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const [warehouses, setWarehouses] = useState<Almacen[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [search, setSearch] = useState('');
@@ -109,7 +109,7 @@ export function AlmacenesSurface({ api, onEdit, onNew }: AlmacenesSurfaceProps):
 }
 
 interface WarehouseRowProps {
-  warehouse: Warehouse;
+  warehouse: Almacen;
   onEdit: () => void;
   onDelete: () => void;
   isDeleting: boolean;

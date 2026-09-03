@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Client } from '../sdks/mobile-v1/typescript/src/models/Client';
+import type { Cliente } from '../sdks/mobile-v1/typescript/src/models/Cliente';
 import type { ClientsApiClient } from './clients-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface ClientesSurfaceProps {
   api: ClientsApiClient;
-  onEdit?: (client: Client) => void;
+  onEdit?: (client: Cliente) => void;
   onNew?: () => void;
 }
 
@@ -18,7 +18,7 @@ interface ClientesSurfaceProps {
  */
 export function ClientesSurface({ api, onEdit, onNew }: ClientesSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
-  const [clients, setClients] = useState<Client[]>([]);
+  const [clients, setClients] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [search, setSearch] = useState('');
@@ -113,7 +113,7 @@ export function ClientesSurface({ api, onEdit, onNew }: ClientesSurfaceProps): J
 }
 
 interface ClientRowProps {
-  client: Client;
+  client: Cliente;
   onEdit: () => void;
   onDelete: () => void;
   isDeleting: boolean;

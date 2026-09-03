@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Warehouse } from '../sdks/mobile-v1/typescript/src/models/Warehouse';
-import type { GetWarehousesResponse } from '../sdks/mobile-v1/typescript/src/models/GetWarehousesResponse';
-import type { GetWarehousesByIdResponse } from '../sdks/mobile-v1/typescript/src/models/GetWarehousesByIdResponse';
-import type { PostWarehousesCreateResponse } from '../sdks/mobile-v1/typescript/src/models/PostWarehousesCreateResponse';
-import type { PutWarehousesByIdUpdateResponse } from '../sdks/mobile-v1/typescript/src/models/PutWarehousesByIdUpdateResponse';
-import type { DeleteWarehousesByIdResponse } from '../sdks/mobile-v1/typescript/src/models/DeleteWarehousesByIdResponse';
+import type { Almacen } from '../sdks/mobile-v1/typescript/src/models/Almacen';
+import type { AlmacenListResponse } from '../sdks/mobile-v1/typescript/src/models/AlmacenListResponse';
+import type { AlmacenDeleteResponse } from '../sdks/mobile-v1/typescript/src/models/AlmacenDeleteResponse';
 import type { WarehousesApiClient, WarehousesListResult } from './warehouses-api';
 import { isUnauthorizedResponse, warehousesApiClient } from './warehouses-api';
 
@@ -21,11 +18,11 @@ function createMockApi(): WarehousesApiClient {
 describe('warehousesApiClient', () => {
   it('wraps list response into WarehousesListResult', async () => {
     const api = createMockApi();
-    const items: Warehouse[] = [
+    const items: Almacen[] = [
       { almacenId: 'a-1', nombre: 'Almacen A' },
       { almacenId: 'a-2', nombre: 'Almacen B' },
     ];
-    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items } as GetWarehousesResponse);
+    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items } as AlmacenListResponse);
 
     const result = await warehousesApiClient(api).list();
 
@@ -34,7 +31,7 @@ describe('warehousesApiClient', () => {
 
   it('wraps empty list response', async () => {
     const api = createMockApi();
-    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items: [] } as GetWarehousesResponse);
+    (api.list as ReturnType<typeof vi.fn>).mockResolvedValue({ items: [] } as AlmacenListResponse);
 
     const result = await warehousesApiClient(api).list();
 
@@ -43,8 +40,8 @@ describe('warehousesApiClient', () => {
 
   it('delegates getById to SDK', async () => {
     const api = createMockApi();
-    const warehouse: Warehouse = { almacenId: 'a-1', nombre: 'Test' };
-    (api.getById as ReturnType<typeof vi.fn>).mockResolvedValue(warehouse as GetWarehousesByIdResponse);
+    const warehouse: Almacen = { almacenId: 'a-1', nombre: 'Test' };
+    (api.getById as ReturnType<typeof vi.fn>).mockResolvedValue(warehouse as Almacen);
 
     const result = await warehousesApiClient(api).getById({ id: 'a-1' });
 
@@ -54,8 +51,8 @@ describe('warehousesApiClient', () => {
 
   it('delegates create to SDK', async () => {
     const api = createMockApi();
-    const created: Warehouse = { almacenId: 'a-new', nombre: 'New' };
-    (api.create as ReturnType<typeof vi.fn>).mockResolvedValue(created as PostWarehousesCreateResponse);
+    const created: Almacen = { almacenId: 'a-new', nombre: 'New' };
+    (api.create as ReturnType<typeof vi.fn>).mockResolvedValue(created as Almacen);
 
     const result = await warehousesApiClient(api).create({ nombre: 'New' });
 
@@ -65,8 +62,8 @@ describe('warehousesApiClient', () => {
 
   it('delegates update to SDK', async () => {
     const api = createMockApi();
-    const updated: Warehouse = { almacenId: 'a-1', nombre: 'Updated' };
-    (api.update as ReturnType<typeof vi.fn>).mockResolvedValue(updated as PutWarehousesByIdUpdateResponse);
+    const updated: Almacen = { almacenId: 'a-1', nombre: 'Updated' };
+    (api.update as ReturnType<typeof vi.fn>).mockResolvedValue(updated as Almacen);
 
     const result = await warehousesApiClient(api).update('a-1', { nombre: 'Updated' });
 
@@ -76,7 +73,7 @@ describe('warehousesApiClient', () => {
 
   it('delegates remove to SDK', async () => {
     const api = createMockApi();
-    const deleted: DeleteWarehousesByIdResponse = { id: 'a-1', eliminado: true };
+    const deleted: AlmacenDeleteResponse = { id: 'a-1', eliminado: true };
     (api.remove as ReturnType<typeof vi.fn>).mockResolvedValue(deleted);
 
     const result = await warehousesApiClient(api).remove('a-1');

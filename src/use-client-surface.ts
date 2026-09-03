@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Client } from '../sdks/mobile-v1/typescript/src/models/Client';
+import type { Cliente } from '../sdks/mobile-v1/typescript/src/models/Cliente';
 import type { ClientsApiClient } from './clients-api';
 import { loadClientSurface } from './client-surface';
 
 export function useClientSurface(api: ClientsApiClient) {
-  const [clients, setClients] = useState<Client[]>([]);
+  const [clients, setClients] = useState<Cliente[]>([]);
   const [totalClients, setTotalClients] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);

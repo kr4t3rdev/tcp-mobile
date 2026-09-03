@@ -1,13 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useState, type JSX } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Provider } from '../sdks/mobile-v1/typescript/src/models/Provider';
+import type { Proveedor } from '../sdks/mobile-v1/typescript/src/models/Proveedor';
 import type { ProvidersApiClient } from './providers-api';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface ProveedoresSurfaceProps {
   api: ProvidersApiClient;
-  onEdit?: (provider: Provider) => void;
+  onEdit?: (provider: Proveedor) => void;
   onNew?: () => void;
 }
 
@@ -18,7 +18,7 @@ interface ProveedoresSurfaceProps {
  */
 export function ProveedoresSurface({ api, onEdit, onNew }: ProveedoresSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
-  const [providers, setProviders] = useState<Provider[]>([]);
+  const [providers, setProviders] = useState<Proveedor[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [search, setSearch] = useState('');
@@ -114,7 +114,7 @@ export function ProveedoresSurface({ api, onEdit, onNew }: ProveedoresSurfacePro
 }
 
 interface ProviderRowProps {
-  provider: Provider;
+  provider: Proveedor;
   onEdit: () => void;
   onDelete: () => void;
   isDeleting: boolean;
