@@ -1,11 +1,15 @@
 export interface Oferta {
   ofertaId: string;
-  nombre: string;
-  descripcion?: string | null;
-  descuento: number;
-  fechaInicio: string;
-  fechaFin: string;
-  estado: 'ACTIVA' | 'INACTIVA' | 'VENCIDA';
+  numeroOferta: string;
+  clienteId: string;
+  clienteNombre?: string;
+  fechaEmision: string;
+  fechaVencimiento?: string | null;
+  estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'FACTURADA';
+  subtotal: number;
+  impuestos: number;
+  total: number;
+  observaciones?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -15,23 +19,25 @@ export interface OfertasListResult { items: Oferta[]; total: number; }
 export interface OfertasApiClient {
   list(): Promise<OfertasListResult>;
   getById(id: string): Promise<Oferta>;
-  create(params: { nombre: string; descuento: number; fechaInicio: string; fechaFin: string; descripcion?: string }): Promise<Oferta>;
-  update(id: string, params: { nombre?: string; descuento?: number; estado?: string }): Promise<Oferta>;
-  remove(id: string): Promise<void>;
 }
 
-export function createOfertasApiClient(baseUrl: string, getToken: () => Promise<string>): OfertasApiClient {
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
-    const token = await getToken();
-    const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers } });
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
-    return response.json() as Promise<T>;
-  }
+export function createOfertasApiClient(
+  baseUrl: string,
+  getToken: () => Promise<string>,
+  fetchApi?: typeof fetch,
+  onUnauthorized?: () => void | Promise<void>,
+  options?: Partial<Pick<HttpClientOptions, 'retry' | 'refreshOnUnauthorized'>>,
+): OfertasApiClient {
+  const http = createHttpClient({ baseUrl, getToken, fetchApi, onUnauthorized, ...options });
   return {
-    async list() { const data = await request<{ items?: Oferta[] }>('/api/mobile/offers'); return { items: data.items ?? [], total: (data.items ?? []).length }; },
-    async getById(id) { return request<Oferta>(`/api/mobile/offers/${id}`); },
-    async create(params) { return request<Oferta>('/api/mobile/offers', { method: 'POST', body: JSON.stringify(params) }); },
-    async update(id, params) { return request<Oferta>(`/api/mobile/offers/${id}`, { method: 'PUT', body: JSON.stringify(params) }); },
-    async remove(id) { await request(`/api/mobile/offers/${id}`, { method: 'DELETE' }); },
+    async list() {
+      const data = await http.get<{ items?: Oferta[] }>('/api/mobile/offers');
+      const items = data.items ?? [];
+      return { items, total: items.length };
+    },
+    async getById(id) {
+      return http.get<Oferta>(`/api/mobile/offers/${id}`);
+    },
   };
 }
+import { createHttpClient, type HttpClientOptions } from './http-client';

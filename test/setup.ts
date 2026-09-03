@@ -3,9 +3,9 @@ import { __testControls } from './mocks/react-native';
 import { __secureStoreControl } from './mocks/expo-secure-store';
 
 declare global {
-  // eslint-disable-next-line no-var
+   
   var IS_REACT_ACT_ENVIRONMENT: boolean;
-  // eslint-disable-next-line no-var
+   
   var IS_REACT_NATIVE_TEST_ENVIRONMENT: boolean;
 }
 

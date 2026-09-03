@@ -76,14 +76,14 @@ function Image(props: Record<string, unknown>): JSX.Element {
 
 function FlatList<T>(props: { data: T[]; renderItem: (info: { item: T; index: number }) => ReactNode } & Record<string, unknown>): JSX.Element {
   const children = props.data.map((item, index) => createElement('View', { key: String(index) }, props.renderItem({ item, index })));
-  return createElement('View', { ...props, children });
+  return createElement('View', props, ...children);
 }
 
 function SectionList(props: Record<string, unknown> & { sections?: Array<{ data: unknown[]; [key: string]: unknown }>; renderItem: (info: { item: unknown; index: number }) => ReactNode }): JSX.Element {
   const children = (props.sections ?? []).flatMap((section, sectionIndex) =>
     section.data.map((item, index) => createElement('View', { key: `${sectionIndex}-${index}` }, props.renderItem({ item, index }))),
   );
-  return createElement('View', { ...props, children });
+  return createElement('View', props, ...children);
 }
 
 const StyleSheet = {

@@ -5,7 +5,7 @@ import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface InvoicingSurfaceProps {
-  api: { list(): Promise<{ items: Factura[] }>; remove(id: string): Promise<void> };
+  api: { list(): Promise<{ items: Factura[] }> };
   onBack?: () => void;
 }
 
@@ -29,11 +29,13 @@ export function InvoicingSurface({ api }: InvoicingSurfaceProps): JSX.Element {
   const filtered = useMemo(() => facturas.filter((f) => {
     if (!search.trim()) return true;
     const t = search.toLowerCase();
-    return (f.cliente?.nombre?.toLowerCase().includes(t)) || (f.descripcion?.toLowerCase().includes(t));
+    return f.numeroFactura.toLowerCase().includes(t) ||
+      f.clienteNombre?.toLowerCase().includes(t) ||
+      f.observaciones?.toLowerCase().includes(t);
   }), [facturas, search]);
 
-  const pendienteTotal = filtered.filter((f) => f.estado === 'PENDIENTE').reduce((s, f) => s + f.monto, 0);
-  const pagadaTotal = filtered.filter((f) => f.estado === 'PAGADA').reduce((s, f) => s + f.monto, 0);
+  const pendienteTotal = filtered.filter((f) => f.estado === 'PENDIENTE').reduce((s, f) => s + f.total, 0);
+  const pagadaTotal = filtered.filter((f) => f.estado === 'PAGADA').reduce((s, f) => s + f.total, 0);
 
   return (
     <Screen title="Facturación" accessibilityLabel="Facturación">
@@ -45,11 +47,10 @@ export function InvoicingSurface({ api }: InvoicingSurfaceProps): JSX.Element {
         </View>
       </Section>
       <Section title="Buscar">
-        <TextField label="Buscar factura" value={search} onChangeText={setSearch} placeholder="Cliente o descripción" />
+        <TextField label="Buscar factura" value={search} onChangeText={setSearch} placeholder="Número o cliente" />
       </Section>
       <Section title="Lista" error={error} loading={loading} onRetry={() => void loadFacturas()} accessibilityLabel="Lista de facturas">
         <View style={styles.actions}>
-          <AppButton label="Nueva factura" onPress={() => {}} disabled={loading} variant="primary" />
           <AppButton label="Actualizar" onPress={() => void loadFacturas()} disabled={loading} variant="secondary" />
         </View>
         {!loading && !error && filtered.length === 0 ? <Text style={[styles.empty, { color: theme.colors.secondaryLabel }]}>No hay facturas para mostrar.</Text> : null}
@@ -63,15 +64,27 @@ export function InvoicingSurface({ api }: InvoicingSurfaceProps): JSX.Element {
 
 const FacturaRow = memo(function FacturaRow({ factura }: { factura: Factura }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = factura.estado === 'PENDIENTE' ? theme.colors.warning : factura.estado === 'PAGADA' ? theme.colors.success : factura.estado === 'VENCIDA' ? theme.colors.destructive : factura.estado === 'CANCELADA' ? theme.colors.neutral : theme.colors.secondaryLabel;
+  const statusColor = factura.estado === 'PENDIENTE'
+    ? theme.colors.warning
+    : factura.estado === 'PAGADA'
+      ? theme.colors.success
+      : theme.colors.destructive;
   return (
-    <View accessible accessibilityLabel={`Factura ${factura.facturaId}`} style={styles.row}>
+    <View
+      accessible
+      accessibilityLabel={`Factura ${factura.numeroFactura}, ${factura.clienteNombre ?? 'cliente sin nombre'}, estado ${factura.estado}, total $${factura.total.toFixed(2)}`}
+      style={styles.row}
+    >
       <View style={styles.rowHeader}>
-        <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{factura.cliente?.nombre ?? 'Sin cliente'}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{factura.estado}</Text></View>
+        <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{factura.numeroFactura}</Text>
+        <View style={[styles.badge, { backgroundColor: theme.colors.surface }]}>
+          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+          <Text style={[styles.badgeText, { color: theme.colors.label }]}>{factura.estado}</Text>
+        </View>
       </View>
-      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Monto: ${factura.monto}</Text>
-      {factura.fechaVencimiento ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Vence: {factura.fechaVencimiento}</Text> : null}
+      <Text style={[styles.client, { color: theme.colors.label }]}>{factura.clienteNombre ?? 'Cliente sin nombre'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>${factura.total.toFixed(2)}</Text>
+      {factura.fechaVencimiento ? <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Vence: {new Date(factura.fechaVencimiento).toLocaleDateString()}</Text> : null}
     </View>
   );
 });
@@ -83,7 +96,16 @@ const styles = StyleSheet.create({
   row: { gap: 4, paddingVertical: 10 },
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
-  badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
+  client: { fontSize: 15, fontWeight: '500' },
+  badge: {
+    alignItems: 'center',
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
   badgeText: { fontSize: 12, fontWeight: '600' },
+  statusDot: { borderRadius: 4, height: 8, width: 8 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });

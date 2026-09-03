@@ -5,7 +5,7 @@ import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
 interface OffersSurfaceProps {
-  api: { list(): Promise<{ items: Oferta[] }>; remove(id: string): Promise<void> };
+  api: { list(): Promise<{ items: Oferta[] }> };
   onBack?: () => void;
 }
 
@@ -29,7 +29,9 @@ export function OffersSurface({ api }: OffersSurfaceProps): JSX.Element {
   const filtered = useMemo(() => ofertas.filter((o) => {
     if (!search.trim()) return true;
     const t = search.toLowerCase();
-    return (o.nombre?.toLowerCase().includes(t)) || (o.descripcion?.toLowerCase().includes(t));
+    return o.numeroOferta.toLowerCase().includes(t) ||
+      o.clienteNombre?.toLowerCase().includes(t) ||
+      o.observaciones?.toLowerCase().includes(t);
   }), [ofertas, search]);
 
   return (
@@ -37,15 +39,14 @@ export function OffersSurface({ api }: OffersSurfaceProps): JSX.Element {
       <Section title="Resumen">
         <View style={styles.metrics}>
           <MetricCard label="Total" value={filtered.length} />
-          <MetricCard label="Activas" value={filtered.filter((o) => o.estado === 'ACTIVA').length} />
+          <MetricCard label="Pendientes" value={filtered.filter((o) => o.estado === 'PENDIENTE').length} />
         </View>
       </Section>
       <Section title="Buscar">
-        <TextField label="Buscar oferta" value={search} onChangeText={setSearch} placeholder="Nombre o descripción" />
+        <TextField label="Buscar oferta" value={search} onChangeText={setSearch} placeholder="Número o cliente" />
       </Section>
       <Section title="Lista" error={error} loading={loading} onRetry={() => void loadOfertas()} accessibilityLabel="Lista de ofertas">
         <View style={styles.actions}>
-          <AppButton label="Nueva oferta" onPress={() => {}} disabled={loading} variant="primary" />
           <AppButton label="Actualizar" onPress={() => void loadOfertas()} disabled={loading} variant="secondary" />
         </View>
         {!loading && !error && filtered.length === 0 ? <Text style={[styles.empty, { color: theme.colors.secondaryLabel }]}>No hay ofertas para mostrar.</Text> : null}
@@ -59,15 +60,27 @@ export function OffersSurface({ api }: OffersSurfaceProps): JSX.Element {
 
 const OfertaRow = memo(function OfertaRow({ oferta }: { oferta: Oferta }): JSX.Element {
   const { theme } = useAppearance();
-  const statusColor = oferta.estado === 'ACTIVA' ? theme.colors.success : oferta.estado === 'INACTIVA' ? theme.colors.neutral : oferta.estado === 'VENCIDA' ? theme.colors.destructive : theme.colors.secondaryLabel;
+  const statusColor = oferta.estado === 'ACEPTADA' || oferta.estado === 'FACTURADA'
+    ? theme.colors.success
+    : oferta.estado === 'RECHAZADA'
+      ? theme.colors.destructive
+      : theme.colors.warning;
   return (
-    <View accessible accessibilityLabel={`Oferta ${oferta.nombre}`} style={styles.row}>
+    <View
+      accessible
+      accessibilityLabel={`Oferta ${oferta.numeroOferta}, ${oferta.clienteNombre ?? 'cliente sin nombre'}, estado ${oferta.estado}, total $${oferta.total.toFixed(2)}`}
+      style={styles.row}
+    >
       <View style={styles.rowHeader}>
-        <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{oferta.nombre}</Text>
-        <View style={[styles.badge, { backgroundColor: statusColor }]}><Text style={[styles.badgeText, { color: theme.colors.onTint }]}>{oferta.estado}</Text></View>
+        <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{oferta.numeroOferta}</Text>
+        <View style={[styles.badge, { backgroundColor: theme.colors.surface }]}>
+          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+          <Text style={[styles.badgeText, { color: theme.colors.label }]}>{oferta.estado}</Text>
+        </View>
       </View>
-      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>Descuento: {oferta.descuento}%</Text>
-      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>{oferta.fechaInicio} - {oferta.fechaFin}</Text>
+      <Text style={[styles.client, { color: theme.colors.label }]}>{oferta.clienteNombre ?? 'Cliente sin nombre'}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>${oferta.total.toFixed(2)}</Text>
+      <Text style={[styles.muted, { color: theme.colors.secondaryLabel }]}>{new Date(oferta.fechaEmision).toLocaleDateString()}</Text>
     </View>
   );
 });
@@ -79,7 +92,16 @@ const styles = StyleSheet.create({
   row: { gap: 4, paddingVertical: 10 },
   rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTitle: { fontSize: 17, fontWeight: '600' },
-  badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12 },
+  client: { fontSize: 15, fontWeight: '500' },
+  badge: {
+    alignItems: 'center',
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
   badgeText: { fontSize: 12, fontWeight: '600' },
+  statusDot: { borderRadius: 4, height: 8, width: 8 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
 });
