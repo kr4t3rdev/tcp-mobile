@@ -16,7 +16,7 @@ interface ConfiguracionSurfaceProps {
   onSelectMiEmpresa?: () => void;
   onSelectUsuarios?: () => void;
   onSelectReferidos?: () => void;
-  onSelectContratos?: () => void;
+  onSelectPerfil?: () => void;
   onSelectLicencias?: () => void;
   onSelectPlanes?: () => void;
 }
@@ -25,7 +25,7 @@ const CONFIGURACION_MODULES = [
   { id: 'miEmpresa', title: 'Mi Empresa', description: 'Información de la empresa', icon: '🏢', onSelect: 'onSelectMiEmpresa' as const },
   { id: 'usuarios', title: 'Usuarios', description: 'Gestión de usuarios', icon: '👥', onSelect: 'onSelectUsuarios' as const },
   { id: 'referidos', title: 'Referidos', description: 'Programa de referidos', icon: '🎁', onSelect: 'onSelectReferidos' as const },
-  { id: 'contratos', title: 'Contratos', description: 'Contratos y acuerdos', icon: '📋', onSelect: 'onSelectContratos' as const },
+  { id: 'perfil', title: 'Perfil', description: 'Cuenta, apariencia y sesión', icon: '👤', onSelect: 'onSelectPerfil' as const },
   { id: 'licencias', title: 'Licencias', description: 'Gestión de licencias', icon: '🔑', onSelect: 'onSelectLicencias' as const },
   { id: 'planes', title: 'Planes', description: 'Planes de suscripción', icon: '📊', onSelect: 'onSelectPlanes' as const },
 ];
@@ -34,7 +34,7 @@ export function ConfiguracionSurface({
   onSelectMiEmpresa,
   onSelectUsuarios,
   onSelectReferidos,
-  onSelectContratos,
+  onSelectPerfil,
   onSelectLicencias,
   onSelectPlanes,
 }: ConfiguracionSurfaceProps): JSX.Element {
@@ -44,7 +44,7 @@ export function ConfiguracionSurface({
     onSelectMiEmpresa,
     onSelectUsuarios,
     onSelectReferidos,
-    onSelectContratos,
+    onSelectPerfil,
     onSelectLicencias,
     onSelectPlanes,
   };

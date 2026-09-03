@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/react-native';
 import { __testControls } from '../test/mocks/react-native';
 import { renderWithAppearance } from '../test/helpers/render';
@@ -33,13 +33,6 @@ import type { ReferidosApiClient } from './referrals-api';
 import type { LicenciasApiClient } from './licenses-api';
 import type { AccountingClients } from './accounting-clients';
 import { BusinessShell } from './BusinessShell';
-import { useBusinessSurface } from './use-business-surface';
-
-vi.mock('./use-business-surface', () => ({
-  useBusinessSurface: vi.fn(),
-}));
-
-const mockedUseBusinessSurface = vi.mocked(useBusinessSurface);
 
 const user: AuthenticatedUser = {
   userId: 'u-1',
@@ -174,15 +167,6 @@ function renderShell() {
 }
 
 describe('BusinessShell', () => {
-  beforeEach(() => {
-    mockedUseBusinessSurface.mockReturnValue({
-      data: { dashboard: null, products: null, stock: null },
-      errors: { dashboard: null, products: null, stock: null },
-      loading: false,
-      retry: vi.fn(),
-    } as ReturnType<typeof useBusinessSurface>);
-  });
-
   it('shows the tab bar with the five business sections', async () => {
     const { getAllByRole } = renderShell();
 
@@ -273,6 +257,7 @@ describe('BusinessShell', () => {
     expect(getByText('Puntos de Venta')).toBeOnTheScreen();
     expect(getByText('Listas de Precios')).toBeOnTheScreen();
     expect(getByText('Proveedores')).toBeOnTheScreen();
+    expect(getByText('Stock Masivo')).toBeOnTheScreen();
   });
 
   it('shows action sub-modules when Acciones is selected', () => {
@@ -288,6 +273,20 @@ describe('BusinessShell', () => {
     expect(getByText('Ofertas')).toBeOnTheScreen();
     expect(getByText('Servicios')).toBeOnTheScreen();
     expect(getByText('Contratos')).toBeOnTheScreen();
+  });
+
+  it('shows configuration sub-modules with Perfil and without Contratos', () => {
+    const { getByRole, getByText, queryByText } = renderShell();
+
+    fireEvent.press(getByRole('tab', { name: 'Config' }));
+
+    expect(getByText('Mi Empresa')).toBeOnTheScreen();
+    expect(getByText('Usuarios')).toBeOnTheScreen();
+    expect(getByText('Referidos')).toBeOnTheScreen();
+    expect(getByText('Perfil')).toBeOnTheScreen();
+    expect(getByText('Licencias')).toBeOnTheScreen();
+    expect(getByText('Planes')).toBeOnTheScreen();
+    expect(queryByText('Contratos')).not.toBeOnTheScreen();
   });
 
   it('returns to Dashboard with the back gesture from a sub-screen', async () => {

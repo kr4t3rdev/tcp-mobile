@@ -35,6 +35,7 @@ import { AccionesSurface } from './AccionesSurface';
 import { AccountingShell } from './AccountingShell';
 import { ConfiguracionSurface } from './ConfiguracionSurface';
 import { ProductsSurface } from './ProductsSurface';
+import { BulkStockSurface } from './BulkStockSurface';
 import { ClientesSurface } from './ClientesSurface';
 import { ProveedoresSurface } from './ProveedoresSurface';
 import { AlmacenesSurface } from './AlmacenesSurface';
@@ -62,6 +63,7 @@ import { UsuariosSurface } from './UsuariosSurface';
 import { ReferidosSurface } from './ReferidosSurface';
 import { LicenciasSurface } from './LicenciasSurface';
 import { PlanesSurface } from './PlanesSurface';
+import { ProfileSurface } from './ProfileSurface';
 import { BUSINESS_TABS, handleMobileBack, handleGestionBack, handleAccionesBack, TabBar, useReduceMotion, type BusinessTab } from './navigation';
 import { useAppearance } from './theme';
 import type { AccountingClients } from './accounting-clients';
@@ -164,12 +166,13 @@ export function BusinessShell({
       case 'pos': return <PosSurface />;
       case 'priceList': return <PriceListSurface />;
       case 'providers': return <ProveedoresSurface api={providersApi} />;
+      case 'bulkStock': return <BulkStockSurface api={productsApi} />;
       default: return (
         <GestionSurface providersApi={providersApi} warehousesApi={warehousesApi} categoriesApi={categoriesApi} unitsApi={unitsApi}
           onSelectProducts={() => setGestionScreen('products')} onSelectCategories={() => setGestionScreen('categories')}
           onSelectUnits={() => setGestionScreen('units')} onSelectWarehouses={() => setGestionScreen('warehouses')}
           onSelectPos={() => setGestionScreen('pos')} onSelectPriceList={() => setGestionScreen('priceList')}
-          onSelectProviders={() => setGestionScreen('providers')} />
+          onSelectProviders={() => setGestionScreen('providers')} onSelectBulkStock={() => setGestionScreen('bulkStock')} />
       );
     }
   };
@@ -226,13 +229,14 @@ export function BusinessShell({
       case 'referidos': return <ReferidosSurface api={referralsApi} />;
       case 'licencias': return <LicenciasSurface api={licensesApi} />;
       case 'planes': return <PlanesSurface api={plansApi} />;
+      case 'perfil': return <ProfileSurface user={user} onLogout={onLogout} />;
       default: return (
         <ConfiguracionSurface companyApi={companyApi} usersApi={usersApi} referralsApi={referralsApi}
           licensesApi={licensesApi} plansApi={plansApi}
           onSelectMiEmpresa={() => setConfiguracionScreen('miEmpresa')}
           onSelectUsuarios={() => setConfiguracionScreen('usuarios')}
           onSelectReferidos={() => setConfiguracionScreen('referidos')}
-          onSelectContratos={() => setConfiguracionScreen('contratos')}
+          onSelectPerfil={() => setConfiguracionScreen('perfil')}
           onSelectLicencias={() => setConfiguracionScreen('licencias')}
           onSelectPlanes={() => setConfiguracionScreen('planes')} />
       );

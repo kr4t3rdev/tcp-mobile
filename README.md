@@ -53,7 +53,7 @@ pnpm run typecheck
 pnpm test
 ```
 
-Suite actual: 502 tests (498 en verde, 4 omitidos) con typecheck limpio y CI en verde.
+Suite actual: 473 tests (469 en verde, 4 omitidos) con typecheck limpio y CI en verde.
 
 El SDK vendido en `sdks/mobile-v1/typescript` se regenera desde el contrato OpenAPI del backend (`docs/openapi/mobile-v1.json`); este repo no modifica la raíz del monorepo ni requiere que el backend esté presente para compilar o probar.
 

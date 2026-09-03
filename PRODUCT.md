@@ -31,12 +31,12 @@ distinta, que no forma parte de este rediseño.
 ## Capabilities and Constraints
 
 - La entrega cubre Productos, Proveedores, Clientes, Almacenes, Listado de Precio, Puntos de Venta y Categorias para el usuario de negocio.
-- La navegación principal tiene siete pestañas: Productos, Proveedores, Clientes, Almacenes, Listado de Precio, Puntos de Venta y Categorias.
+- La navegación principal tiene cinco pestañas: Dashboard, Gestión, Acciones, Contabilidad y Config.
 - Productos permite listar, buscar y consultar stock de productos del catálogo (solo lectura).
 - Clientes permite listar, buscar, crear, editar y eliminar clientes del tenant.
 - Proveedores permite listar, buscar, crear, editar y eliminar proveedores del tenant.
 - Almacenes permite listar, buscar, crear, editar y eliminar almacenes del tenant.
-- Perfil/Ajustes permitirá seleccionar los temas Claro, Oscuro o Sistema y cerrar sesión.
+- Perfil permite seleccionar los temas Claro, Oscuro o Sistema y cerrar sesión.
 - La app se implementa con Expo, React Native, TypeScript y las APIs tipadas existentes.
 - Se preservan los contratos de API, validaciones, sesión segura y funcionalidades de ventas.
 - La interfaz debe usar español neutro internacional.
@@ -48,7 +48,7 @@ distinta, que no forma parte de este rediseño.
 
 ## Evidence on Hand
 
-- `src/BusinessDashboard.tsx` contiene indicadores, productos y existencias.
+- `src/DashboardSurface.tsx` contiene los indicadores del negocio.
 - `src/ProductsSurface.tsx` contiene listado, busqueda y metricas de productos.
 - `src/ProductoDetailSurface.tsx` contiene detalle de producto con stock por ubicacion.
 - `src/BulkStockSurface.tsx` contiene consulta masiva de stock.
@@ -58,7 +58,7 @@ distinta, que no forma parte de este rediseño.
 - `src/PriceListSurface.tsx` contiene el surface de listado de precios (proximamente).
 - `src/PosSurface.tsx` contiene el surface de puntos de venta (proximamente).
 - `src/CategoriesSurface.tsx` contiene el surface de categorias (proximamente).
-- `src/navigation/definitions.ts` contiene las siete pestañas de navegación.
+- `src/navigation/definitions.ts` contiene las cinco pestañas de navegación.
 - No hay guia visual ni activos de marca adicionales confirmados; no se inventaran.
 
 ## Product Principles

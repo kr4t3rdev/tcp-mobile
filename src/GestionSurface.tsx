@@ -19,6 +19,7 @@ interface GestionSurfaceProps {
   onSelectPos?: () => void;
   onSelectPriceList?: () => void;
   onSelectProviders?: () => void;
+  onSelectBulkStock?: () => void;
 }
 
 const GESTION_MODULES = [
@@ -29,6 +30,7 @@ const GESTION_MODULES = [
   { id: 'pos', title: 'Puntos de Venta', description: 'Puntos de venta', icon: '💳', onSelect: 'onSelectPos' as const },
   { id: 'priceList', title: 'Listas de Precios', description: 'Listas de precios', icon: '📋', onSelect: 'onSelectPriceList' as const },
   { id: 'providers', title: 'Proveedores', description: 'Administra tus proveedores', icon: '🚚', onSelect: 'onSelectProviders' as const },
+  { id: 'bulkStock', title: 'Stock Masivo', description: 'Consulta de stock por ubicación', icon: '🗂️', onSelect: 'onSelectBulkStock' as const },
 ];
 
 export function GestionSurface({
@@ -39,6 +41,7 @@ export function GestionSurface({
   onSelectPos,
   onSelectPriceList,
   onSelectProviders,
+  onSelectBulkStock,
 }: GestionSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
 
@@ -50,6 +53,7 @@ export function GestionSurface({
     onSelectPos,
     onSelectPriceList,
     onSelectProviders,
+    onSelectBulkStock,
   };
 
   return (

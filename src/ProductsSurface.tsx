@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type JSX } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Product } from '../sdks/mobile-v1/typescript/src';
 import type { ProductsApiClient } from './products-api';
+import { ProductoDetailSurface } from './ProductoDetailSurface';
 import { useAppearance } from './theme';
 import { AppButton, MetricCard, Screen, Section, TextField } from './components';
 
@@ -20,6 +21,7 @@ export function ProductsSurface({ api }: ProductsSurfaceProps): JSX.Element {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [search, setSearch] = useState('');
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -51,6 +53,16 @@ export function ProductsSurface({ api }: ProductsSurfaceProps): JSX.Element {
   const normalStock = filtered.filter((p) => (p.stock ?? 0) > 10).length;
   const lowStock = filtered.filter((p) => (p.stock ?? 0) > 0 && (p.stock ?? 0) <= 10).length;
   const outOfStock = filtered.filter((p) => (p.stock ?? 0) === 0).length;
+
+  if (selectedProductId) {
+    return (
+      <ProductoDetailSurface
+        api={api}
+        productId={selectedProductId}
+        onBack={() => setSelectedProductId(null)}
+      />
+    );
+  }
 
   return (
     <Screen title="Productos" accessibilityLabel="Productos">
@@ -86,7 +98,11 @@ export function ProductsSurface({ api }: ProductsSurfaceProps): JSX.Element {
           </Text>
         ) : null}
         {!loading && !error ? filtered.map((product, index) => (
-          <ProductRow key={product.id ?? `product-${index}`} product={product} />
+          <ProductRow
+            key={product.id ?? `product-${index}`}
+            product={product}
+            onPress={() => { if (product.id) setSelectedProductId(product.id); }}
+          />
         )) : null}
       </Section>
     </Screen>
@@ -95,14 +111,15 @@ export function ProductsSurface({ api }: ProductsSurfaceProps): JSX.Element {
 
 interface ProductRowProps {
   product: Product;
+  onPress: () => void;
 }
 
 /**
  * @description Displays a product summary row with stock status badge.
- * @param {ProductRowProps} props - Product data.
+ * @param {ProductRowProps} props - Product data and press handler.
  * @returns {JSX.Element} Product row with name, price, and stock indicator.
  */
-function ProductRow({ product }: ProductRowProps): JSX.Element {
+function ProductRow({ product, onPress }: ProductRowProps): JSX.Element {
   const { theme } = useAppearance();
   const stock = product.stock ?? 0;
   const stockColor = stock === 0
@@ -112,7 +129,13 @@ function ProductRow({ product }: ProductRowProps): JSX.Element {
       : theme.colors.tint;
 
   return (
-    <View accessible accessibilityLabel={`${product.nombre}, stock ${stock}`} style={styles.row}>
+    <Pressable
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={`${product.nombre}, stock ${stock}`}
+      onPress={onPress}
+      style={styles.row}
+    >
       <View style={styles.rowHeader}>
         <Text style={[styles.rowTitle, { color: theme.colors.label }]}>{product.nombre ?? 'Sin nombre'}</Text>
         <View style={[styles.stockBadge, { backgroundColor: stockColor }]}>
@@ -130,7 +153,7 @@ function ProductRow({ product }: ProductRowProps): JSX.Element {
           Venta: ${product.precio?.toLocaleString('es-CU') ?? '0'}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

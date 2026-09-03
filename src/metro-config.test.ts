@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const configPath = resolve(dirname(import.meta.filename), '../metro.config.js');
 const appPath = resolve(dirname(import.meta.filename), '../App.tsx');
-const dashboardPath = resolve(dirname(import.meta.filename), './BusinessDashboard.tsx');
+const dashboardPath = resolve(dirname(import.meta.filename), './DashboardSurface.tsx');
 
 describe('Expo Metro boundary', () => {
   it('watches the generated SDK while resolving dependencies from the standalone repo root', () => {
@@ -37,7 +37,7 @@ describe('Expo Metro boundary', () => {
   it('keeps the business dashboard themed through the appearance provider', () => {
     const dashboard = readFileSync(dashboardPath, 'utf8');
     expect(dashboard).toContain("from './theme'");
-    expect(dashboard).toContain('Screen');
+    expect(dashboard).toContain('Section');
     expect(dashboard).not.toContain('useColorScheme');
     expect(dashboard).not.toContain('darkTheme');
     expect(dashboard).not.toContain('SafeAreaView');
