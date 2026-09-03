@@ -54,10 +54,10 @@ export interface AdminTenantItem {
     createdAt?: Date;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminTenantItem
      */
-    updatedAt?: string | null;
+    updatedAt?: Date | null;
     /**
      * 
      * @type {number}
@@ -118,12 +118,12 @@ export function AdminTenantItemFromJSONTyped(json: any, ignoreDiscriminator: boo
         'tenantId': json['tenantId'],
         'nombre': json['nombre'],
         'createdAt': json['createdAt'] == null ? undefined : (new Date(json['createdAt'])),
-        'updatedAt': json['updatedAt'] == null ? undefined : json['updatedAt'],
+        'updatedAt': json['updatedAt'] == null ? undefined : (new Date(json['updatedAt'])),
         'totalUsers': json['totalUsers'] == null ? undefined : json['totalUsers'],
         'plan': json['plan'] == null ? undefined : json['plan'],
         'planId': json['planId'] == null ? undefined : json['planId'],
         'licenseActive': json['licenseActive'] == null ? undefined : json['licenseActive'],
-        'count': json['_count'] == null ? undefined : AdminTenantItemCountFromJSON(json['_count']),
+        'count': json['count'] == null ? undefined : AdminTenantItemCountFromJSON(json['count']),
         'licencias': json['licencias'] == null ? undefined : ((json['licencias'] as Array<any>).map(AdminTenantLicenseItemFromJSON)),
     };
 }
@@ -142,12 +142,12 @@ export function AdminTenantItemToJSONTyped(value?: AdminTenantItem | null, ignor
         'tenantId': value['tenantId'],
         'nombre': value['nombre'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),
-        'updatedAt': value['updatedAt'],
+        'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : value['updatedAt'].toISOString(),
         'totalUsers': value['totalUsers'],
         'plan': value['plan'],
         'planId': value['planId'],
         'licenseActive': value['licenseActive'],
-        '_count': AdminTenantItemCountToJSON(value['count']),
+        'count': AdminTenantItemCountToJSON(value['count']),
         'licencias': value['licencias'] == null ? undefined : ((value['licencias'] as Array<any>).map(AdminTenantLicenseItemToJSON)),
     };
 }

@@ -15,32 +15,26 @@
 
 import * as runtime from '../runtime';
 import type {
+  Almacen,
+  AlmacenCreateRequest,
+  AlmacenDeleteResponse,
+  AlmacenListResponse,
+  AlmacenUpdateRequest,
   ApiError,
-  DeleteWarehousesByIdResponse,
-  GetWarehousesByIdResponse,
-  GetWarehousesResponse,
-  PostWarehousesCreateRequest,
-  PostWarehousesCreateResponse,
-  PutWarehousesByIdUpdateRequest,
-  PutWarehousesByIdUpdateResponse,
 } from '../models/index';
 import {
+    AlmacenFromJSON,
+    AlmacenToJSON,
+    AlmacenCreateRequestFromJSON,
+    AlmacenCreateRequestToJSON,
+    AlmacenDeleteResponseFromJSON,
+    AlmacenDeleteResponseToJSON,
+    AlmacenListResponseFromJSON,
+    AlmacenListResponseToJSON,
+    AlmacenUpdateRequestFromJSON,
+    AlmacenUpdateRequestToJSON,
     ApiErrorFromJSON,
     ApiErrorToJSON,
-    DeleteWarehousesByIdResponseFromJSON,
-    DeleteWarehousesByIdResponseToJSON,
-    GetWarehousesByIdResponseFromJSON,
-    GetWarehousesByIdResponseToJSON,
-    GetWarehousesResponseFromJSON,
-    GetWarehousesResponseToJSON,
-    PostWarehousesCreateRequestFromJSON,
-    PostWarehousesCreateRequestToJSON,
-    PostWarehousesCreateResponseFromJSON,
-    PostWarehousesCreateResponseToJSON,
-    PutWarehousesByIdUpdateRequestFromJSON,
-    PutWarehousesByIdUpdateRequestToJSON,
-    PutWarehousesByIdUpdateResponseFromJSON,
-    PutWarehousesByIdUpdateResponseToJSON,
 } from '../models/index';
 
 export interface MobileDeleteWarehousesByIdRequest {
@@ -52,12 +46,12 @@ export interface MobileGetWarehousesByIdRequest {
 }
 
 export interface MobilePostWarehousesCreateRequest {
-    postWarehousesCreateRequest?: PostWarehousesCreateRequest;
+    almacenCreateRequest: AlmacenCreateRequest;
 }
 
-export interface MobilePutWarehousesByIdUpdateRequest {
+export interface MobilePutWarehousesByIdRequest {
     id: string;
-    putWarehousesByIdUpdateRequest?: PutWarehousesByIdUpdateRequest;
+    almacenUpdateRequest: AlmacenUpdateRequest;
 }
 
 /**
@@ -68,84 +62,84 @@ export interface MobilePutWarehousesByIdUpdateRequest {
  */
 export interface WarehousesApiInterface {
     /**
-     * Elimina un almacen del tenant.
-     * @summary Eliminar almacen
-     * @param {string} id Identificador del almacen.
+     * Elimina un almacén del tenant activo y devuelve la confirmación.
+     * @summary Eliminar almacén
+     * @param {string} id Identificador del almacén.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WarehousesApiInterface
      */
-    mobileDeleteWarehousesByIdRaw(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteWarehousesByIdResponse>>;
+    mobileDeleteWarehousesByIdRaw(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlmacenDeleteResponse>>;
 
     /**
-     * Elimina un almacen del tenant.
-     * Eliminar almacen
+     * Elimina un almacén del tenant activo y devuelve la confirmación.
+     * Eliminar almacén
      */
-    mobileDeleteWarehousesById(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteWarehousesByIdResponse>;
+    mobileDeleteWarehousesById(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlmacenDeleteResponse>;
 
     /**
-     * Devuelve la lista de almacenes del tenant autenticado.
-     * @summary Consultar almacenes
+     * Devuelve los almacenes del tenant activo ordenados por nombre ascendente.
+     * @summary Listar almacenes
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WarehousesApiInterface
      */
-    mobileGetWarehousesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetWarehousesResponse>>;
+    mobileGetWarehousesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlmacenListResponse>>;
 
     /**
-     * Devuelve la lista de almacenes del tenant autenticado.
-     * Consultar almacenes
+     * Devuelve los almacenes del tenant activo ordenados por nombre ascendente.
+     * Listar almacenes
      */
-    mobileGetWarehouses(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetWarehousesResponse>;
+    mobileGetWarehouses(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlmacenListResponse>;
 
     /**
-     * Devuelve los datos completos de un almacen.
-     * @summary Detalle de almacen
-     * @param {string} id Identificador del almacen.
+     * Devuelve el detalle de un almacén del tenant activo.
+     * @summary Consultar almacén
+     * @param {string} id Identificador del almacén.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WarehousesApiInterface
      */
-    mobileGetWarehousesByIdRaw(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetWarehousesByIdResponse>>;
+    mobileGetWarehousesByIdRaw(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Almacen>>;
 
     /**
-     * Devuelve los datos completos de un almacen.
-     * Detalle de almacen
+     * Devuelve el detalle de un almacén del tenant activo.
+     * Consultar almacén
      */
-    mobileGetWarehousesById(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetWarehousesByIdResponse>;
+    mobileGetWarehousesById(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Almacen>;
 
     /**
-     * Crea un nuevo almacen con los datos proporcionados.
-     * @summary Crear almacen
-     * @param {PostWarehousesCreateRequest} [postWarehousesCreateRequest] 
+     * Crea un almacén en el tenant activo y devuelve el registro creado.
+     * @summary Crear almacén
+     * @param {AlmacenCreateRequest} almacenCreateRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WarehousesApiInterface
      */
-    mobilePostWarehousesCreateRaw(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostWarehousesCreateResponse>>;
+    mobilePostWarehousesCreateRaw(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Almacen>>;
 
     /**
-     * Crea un nuevo almacen con los datos proporcionados.
-     * Crear almacen
+     * Crea un almacén en el tenant activo y devuelve el registro creado.
+     * Crear almacén
      */
-    mobilePostWarehousesCreate(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostWarehousesCreateResponse>;
+    mobilePostWarehousesCreate(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Almacen>;
 
     /**
-     * Actualiza los datos de un almacen existente.
-     * @summary Actualizar almacen
-     * @param {string} id Identificador del almacen.
-     * @param {PutWarehousesByIdUpdateRequest} [putWarehousesByIdUpdateRequest] 
+     * Actualiza los datos de un almacén del tenant activo y devuelve el registro actualizado.
+     * @summary Editar almacén
+     * @param {string} id Identificador del almacén.
+     * @param {AlmacenUpdateRequest} almacenUpdateRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof WarehousesApiInterface
      */
-    mobilePutWarehousesByIdUpdateRaw(requestParameters: MobilePutWarehousesByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PutWarehousesByIdUpdateResponse>>;
+    mobilePutWarehousesByIdRaw(requestParameters: MobilePutWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Almacen>>;
 
     /**
-     * Actualiza los datos de un almacen existente.
-     * Actualizar almacen
+     * Actualiza los datos de un almacén del tenant activo y devuelve el registro actualizado.
+     * Editar almacén
      */
-    mobilePutWarehousesByIdUpdate(requestParameters: MobilePutWarehousesByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PutWarehousesByIdUpdateResponse>;
+    mobilePutWarehousesById(requestParameters: MobilePutWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Almacen>;
 
 }
 
@@ -155,10 +149,10 @@ export interface WarehousesApiInterface {
 export class WarehousesApi extends runtime.BaseAPI implements WarehousesApiInterface {
 
     /**
-     * Elimina un almacen del tenant.
-     * Eliminar almacen
+     * Elimina un almacén del tenant activo y devuelve la confirmación.
+     * Eliminar almacén
      */
-    async mobileDeleteWarehousesByIdRaw(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteWarehousesByIdResponse>> {
+    async mobileDeleteWarehousesByIdRaw(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlmacenDeleteResponse>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -189,23 +183,23 @@ export class WarehousesApi extends runtime.BaseAPI implements WarehousesApiInter
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => DeleteWarehousesByIdResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => AlmacenDeleteResponseFromJSON(jsonValue));
     }
 
     /**
-     * Elimina un almacen del tenant.
-     * Eliminar almacen
+     * Elimina un almacén del tenant activo y devuelve la confirmación.
+     * Eliminar almacén
      */
-    async mobileDeleteWarehousesById(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteWarehousesByIdResponse> {
+    async mobileDeleteWarehousesById(requestParameters: MobileDeleteWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlmacenDeleteResponse> {
         const response = await this.mobileDeleteWarehousesByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Devuelve la lista de almacenes del tenant autenticado.
-     * Consultar almacenes
+     * Devuelve los almacenes del tenant activo ordenados por nombre ascendente.
+     * Listar almacenes
      */
-    async mobileGetWarehousesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetWarehousesResponse>> {
+    async mobileGetWarehousesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AlmacenListResponse>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -228,23 +222,23 @@ export class WarehousesApi extends runtime.BaseAPI implements WarehousesApiInter
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetWarehousesResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => AlmacenListResponseFromJSON(jsonValue));
     }
 
     /**
-     * Devuelve la lista de almacenes del tenant autenticado.
-     * Consultar almacenes
+     * Devuelve los almacenes del tenant activo ordenados por nombre ascendente.
+     * Listar almacenes
      */
-    async mobileGetWarehouses(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetWarehousesResponse> {
+    async mobileGetWarehouses(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AlmacenListResponse> {
         const response = await this.mobileGetWarehousesRaw(initOverrides);
         return await response.value();
     }
 
     /**
-     * Devuelve los datos completos de un almacen.
-     * Detalle de almacen
+     * Devuelve el detalle de un almacén del tenant activo.
+     * Consultar almacén
      */
-    async mobileGetWarehousesByIdRaw(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetWarehousesByIdResponse>> {
+    async mobileGetWarehousesByIdRaw(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Almacen>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -275,23 +269,30 @@ export class WarehousesApi extends runtime.BaseAPI implements WarehousesApiInter
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetWarehousesByIdResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => AlmacenFromJSON(jsonValue));
     }
 
     /**
-     * Devuelve los datos completos de un almacen.
-     * Detalle de almacen
+     * Devuelve el detalle de un almacén del tenant activo.
+     * Consultar almacén
      */
-    async mobileGetWarehousesById(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetWarehousesByIdResponse> {
+    async mobileGetWarehousesById(requestParameters: MobileGetWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Almacen> {
         const response = await this.mobileGetWarehousesByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Crea un nuevo almacen con los datos proporcionados.
-     * Crear almacen
+     * Crea un almacén en el tenant activo y devuelve el registro creado.
+     * Crear almacén
      */
-    async mobilePostWarehousesCreateRaw(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostWarehousesCreateResponse>> {
+    async mobilePostWarehousesCreateRaw(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Almacen>> {
+        if (requestParameters['almacenCreateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'almacenCreateRequest',
+                'Required parameter "almacenCreateRequest" was null or undefined when calling mobilePostWarehousesCreate().'
+            );
+        }
+
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -314,30 +315,37 @@ export class WarehousesApi extends runtime.BaseAPI implements WarehousesApiInter
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: PostWarehousesCreateRequestToJSON(requestParameters['postWarehousesCreateRequest']),
+            body: AlmacenCreateRequestToJSON(requestParameters['almacenCreateRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PostWarehousesCreateResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => AlmacenFromJSON(jsonValue));
     }
 
     /**
-     * Crea un nuevo almacen con los datos proporcionados.
-     * Crear almacen
+     * Crea un almacén en el tenant activo y devuelve el registro creado.
+     * Crear almacén
      */
-    async mobilePostWarehousesCreate(requestParameters: MobilePostWarehousesCreateRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostWarehousesCreateResponse> {
+    async mobilePostWarehousesCreate(requestParameters: MobilePostWarehousesCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Almacen> {
         const response = await this.mobilePostWarehousesCreateRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Actualiza los datos de un almacen existente.
-     * Actualizar almacen
+     * Actualiza los datos de un almacén del tenant activo y devuelve el registro actualizado.
+     * Editar almacén
      */
-    async mobilePutWarehousesByIdUpdateRaw(requestParameters: MobilePutWarehousesByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PutWarehousesByIdUpdateResponse>> {
+    async mobilePutWarehousesByIdRaw(requestParameters: MobilePutWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Almacen>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
-                'Required parameter "id" was null or undefined when calling mobilePutWarehousesByIdUpdate().'
+                'Required parameter "id" was null or undefined when calling mobilePutWarehousesById().'
+            );
+        }
+
+        if (requestParameters['almacenUpdateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'almacenUpdateRequest',
+                'Required parameter "almacenUpdateRequest" was null or undefined when calling mobilePutWarehousesById().'
             );
         }
 
@@ -364,18 +372,18 @@ export class WarehousesApi extends runtime.BaseAPI implements WarehousesApiInter
             method: 'PUT',
             headers: headerParameters,
             query: queryParameters,
-            body: PutWarehousesByIdUpdateRequestToJSON(requestParameters['putWarehousesByIdUpdateRequest']),
+            body: AlmacenUpdateRequestToJSON(requestParameters['almacenUpdateRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PutWarehousesByIdUpdateResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => AlmacenFromJSON(jsonValue));
     }
 
     /**
-     * Actualiza los datos de un almacen existente.
-     * Actualizar almacen
+     * Actualiza los datos de un almacén del tenant activo y devuelve el registro actualizado.
+     * Editar almacén
      */
-    async mobilePutWarehousesByIdUpdate(requestParameters: MobilePutWarehousesByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PutWarehousesByIdUpdateResponse> {
-        const response = await this.mobilePutWarehousesByIdUpdateRaw(requestParameters, initOverrides);
+    async mobilePutWarehousesById(requestParameters: MobilePutWarehousesByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Almacen> {
+        const response = await this.mobilePutWarehousesByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

@@ -68,7 +68,7 @@ export function AdminHealthResponseUsersTrendInnerToJSONTyped(value?: AdminHealt
 
     return {
         
-        'fecha': value['fecha'].toISOString().substring(0,10),
+        'fecha': value['fecha'].toISOString(),
         'usuarios': value['usuarios'],
     };
 }

@@ -27,10 +27,10 @@ export interface PostAdminUsersLockResponseUser {
     userId: string;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof PostAdminUsersLockResponseUser
      */
-    lockedUntil?: string | null;
+    lockedUntil?: Date | null;
     /**
      * 
      * @type {number}
@@ -58,7 +58,7 @@ export function PostAdminUsersLockResponseUserFromJSONTyped(json: any, ignoreDis
     return {
         
         'userId': json['userId'],
-        'lockedUntil': json['lockedUntil'] == null ? undefined : json['lockedUntil'],
+        'lockedUntil': json['lockedUntil'] == null ? undefined : (new Date(json['lockedUntil'])),
         'loginAttempts': json['loginAttempts'] == null ? undefined : json['loginAttempts'],
     };
 }
@@ -75,7 +75,7 @@ export function PostAdminUsersLockResponseUserToJSONTyped(value?: PostAdminUsers
     return {
         
         'userId': value['userId'],
-        'lockedUntil': value['lockedUntil'],
+        'lockedUntil': value['lockedUntil'] == null ? value['lockedUntil'] : value['lockedUntil'].toISOString(),
         'loginAttempts': value['loginAttempts'],
     };
 }

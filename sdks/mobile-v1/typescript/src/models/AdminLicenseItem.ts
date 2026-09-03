@@ -67,16 +67,16 @@ export interface AdminLicenseItem {
     activa?: boolean;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminLicenseItem
      */
-    inicio?: string | null;
+    inicio?: Date | null;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminLicenseItem
      */
-    expiracion?: string | null;
+    expiracion?: Date | null;
     /**
      * 
      * @type {number}
@@ -167,8 +167,8 @@ export function AdminLicenseItemFromJSONTyped(json: any, ignoreDiscriminator: bo
         'tenantId': json['tenantId'] == null ? undefined : json['tenantId'],
         'planId': json['planId'] == null ? undefined : json['planId'],
         'activa': json['activa'] == null ? undefined : json['activa'],
-        'inicio': json['inicio'] == null ? undefined : json['inicio'],
-        'expiracion': json['expiracion'] == null ? undefined : json['expiracion'],
+        'inicio': json['inicio'] == null ? undefined : (new Date(json['inicio'])),
+        'expiracion': json['expiracion'] == null ? undefined : (new Date(json['expiracion'])),
         'maxUsuarios': json['maxUsuarios'] == null ? undefined : json['maxUsuarios'],
         'maxAlmacenes': json['maxAlmacenes'] == null ? undefined : json['maxAlmacenes'],
         'maxProductos': json['maxProductos'] == null ? undefined : json['maxProductos'],
@@ -198,8 +198,8 @@ export function AdminLicenseItemToJSONTyped(value?: AdminLicenseItem | null, ign
         'tenantId': value['tenantId'],
         'planId': value['planId'],
         'activa': value['activa'],
-        'inicio': value['inicio'],
-        'expiracion': value['expiracion'],
+        'inicio': value['inicio'] == null ? value['inicio'] : value['inicio'].toISOString(),
+        'expiracion': value['expiracion'] == null ? value['expiracion'] : value['expiracion'].toISOString(),
         'maxUsuarios': value['maxUsuarios'],
         'maxAlmacenes': value['maxAlmacenes'],
         'maxProductos': value['maxProductos'],

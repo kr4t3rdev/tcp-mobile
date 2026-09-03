@@ -65,6 +65,13 @@ export interface MobileApproveAdminMembershipRequest {
     approveAdminMembershipRequest: ApproveAdminMembershipRequest;
 }
 
+export interface MobileGetAdminLicenseStatsRequest {
+    search?: string;
+    planFilter?: string;
+    statusFilter?: string;
+    typeFilter?: string;
+}
+
 export interface MobileGetAdminLicensesRequest {
     page?: number;
     limit?: number;
@@ -72,8 +79,8 @@ export interface MobileGetAdminLicensesRequest {
     sortOrder?: MobileGetAdminLicensesSortOrderEnum;
     search?: string;
     planFilter?: string;
-    statusFilter?: MobileGetAdminLicensesStatusFilterEnum;
-    typeFilter?: MobileGetAdminLicensesTypeFilterEnum;
+    statusFilter?: string;
+    typeFilter?: string;
 }
 
 export interface MobileGetAdminUsersRequest {
@@ -134,29 +141,33 @@ export interface AdminApiInterface {
     /**
      * Resume las licencias totales, activas, expiradas, de demostración, de prueba de administración y las próximas a vencer en los próximos siete días, respetando los filtros de la lista paginada.
      * @summary Consultar métricas de licencias
+     * @param {string} [search] Búsqueda por identificador, empresa o responsable.
+     * @param {string} [planFilter] Filtro por plan.
+     * @param {string} [statusFilter] Filtro por estado.
+     * @param {string} [typeFilter] Filtro por tipo.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof AdminApiInterface
      */
-    mobileGetAdminLicenseStatsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetAdminLicenseStatsResponse>>;
+    mobileGetAdminLicenseStatsRaw(requestParameters: MobileGetAdminLicenseStatsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetAdminLicenseStatsResponse>>;
 
     /**
      * Resume las licencias totales, activas, expiradas, de demostración, de prueba de administración y las próximas a vencer en los próximos siete días, respetando los filtros de la lista paginada.
      * Consultar métricas de licencias
      */
-    mobileGetAdminLicenseStats(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetAdminLicenseStatsResponse>;
+    mobileGetAdminLicenseStats(requestParameters: MobileGetAdminLicenseStatsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetAdminLicenseStatsResponse>;
 
     /**
      * Consulta paginada de licencias con búsqueda por identificador, empresa o responsable, y filtros por plan, estado y tipo. Permite ordenar por fecha, expiración, actividad, empresa o plan.
      * @summary Listar licencias con filtros
-     * @param {number} [page] Número de página a consultar.
-     * @param {number} [limit] Cantidad de licencias por página.
-     * @param {'createdAt' | 'expiracion' | 'activa' | 'tenantId' | 'planId'} [sortBy] Campo por el cual se ordenan las licencias.
+     * @param {number} [page] Número de página.
+     * @param {number} [limit] Elementos por página.
+     * @param {'createdAt' | 'expiracion' | 'activa' | 'tenantId' | 'planId'} [sortBy] Campo de ordenamiento.
      * @param {'asc' | 'desc'} [sortOrder] Dirección del ordenamiento.
-     * @param {string} [search] Texto de búsqueda por identificador, empresa o responsable.
-     * @param {string} [planFilter] Identificador del plan para filtrar.
-     * @param {'all' | 'true' | 'false'} [statusFilter] Filtro por estado activo o inactivo.
-     * @param {'all' | 'demo' | 'admin_test' | 'standard'} [typeFilter] Filtro por tipo de licencia.
+     * @param {string} [search] Búsqueda por identificador, empresa o responsable.
+     * @param {string} [planFilter] Filtro por plan.
+     * @param {string} [statusFilter] Filtro por estado.
+     * @param {string} [typeFilter] Filtro por tipo.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof AdminApiInterface
@@ -202,8 +213,8 @@ export interface AdminApiInterface {
     /**
      * Lista los usuarios globales para el administrador de la plataforma o los integrantes de una empresa para un gestor. Permite acotar la consulta a una empresa mediante el identificador opcional.
      * @summary Listar usuarios de la plataforma
-     * @param {string} [tenantId] Identificador opcional de la empresa para filtrar sus integrantes.
-     * @param {number} [limit] Cantidad máxima de usuarios a devolver.
+     * @param {string} [tenantId] Identificador de la empresa para acotar la consulta.
+     * @param {number} [limit] Cantidad máxima de usuarios.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof AdminApiInterface
@@ -249,7 +260,7 @@ export interface AdminApiInterface {
     mobileRejectAdminMembership(requestParameters: MobileRejectAdminMembershipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostAdminMembershipsRejectResponse>;
 
     /**
-     * Desbloquea a un usuario previamente bloqueado y reinicia su contador de intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
+     * Desbloquea a un usuario de la plataforma y reinicia sus intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
      * @summary Desbloquear usuario
      * @param {UnlockAdminUserRequest} unlockAdminUserRequest 
      * @param {*} [options] Override http request option.
@@ -259,7 +270,7 @@ export interface AdminApiInterface {
     mobileUnlockAdminUserRaw(requestParameters: MobileUnlockAdminUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostAdminUsersLockResponse>>;
 
     /**
-     * Desbloquea a un usuario previamente bloqueado y reinicia su contador de intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
+     * Desbloquea a un usuario de la plataforma y reinicia sus intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
      * Desbloquear usuario
      */
     mobileUnlockAdminUser(requestParameters: MobileUnlockAdminUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostAdminUsersLockResponse>;
@@ -363,8 +374,24 @@ export class AdminApi extends runtime.BaseAPI implements AdminApiInterface {
      * Resume las licencias totales, activas, expiradas, de demostración, de prueba de administración y las próximas a vencer en los próximos siete días, respetando los filtros de la lista paginada.
      * Consultar métricas de licencias
      */
-    async mobileGetAdminLicenseStatsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetAdminLicenseStatsResponse>> {
+    async mobileGetAdminLicenseStatsRaw(requestParameters: MobileGetAdminLicenseStatsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetAdminLicenseStatsResponse>> {
         const queryParameters: any = {};
+
+        if (requestParameters['search'] != null) {
+            queryParameters['search'] = requestParameters['search'];
+        }
+
+        if (requestParameters['planFilter'] != null) {
+            queryParameters['planFilter'] = requestParameters['planFilter'];
+        }
+
+        if (requestParameters['statusFilter'] != null) {
+            queryParameters['statusFilter'] = requestParameters['statusFilter'];
+        }
+
+        if (requestParameters['typeFilter'] != null) {
+            queryParameters['typeFilter'] = requestParameters['typeFilter'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -393,8 +420,8 @@ export class AdminApi extends runtime.BaseAPI implements AdminApiInterface {
      * Resume las licencias totales, activas, expiradas, de demostración, de prueba de administración y las próximas a vencer en los próximos siete días, respetando los filtros de la lista paginada.
      * Consultar métricas de licencias
      */
-    async mobileGetAdminLicenseStats(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetAdminLicenseStatsResponse> {
-        const response = await this.mobileGetAdminLicenseStatsRaw(initOverrides);
+    async mobileGetAdminLicenseStats(requestParameters: MobileGetAdminLicenseStatsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetAdminLicenseStatsResponse> {
+        const response = await this.mobileGetAdminLicenseStatsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -693,7 +720,7 @@ export class AdminApi extends runtime.BaseAPI implements AdminApiInterface {
     }
 
     /**
-     * Desbloquea a un usuario previamente bloqueado y reinicia su contador de intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
+     * Desbloquea a un usuario de la plataforma y reinicia sus intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
      * Desbloquear usuario
      */
     async mobileUnlockAdminUserRaw(requestParameters: MobileUnlockAdminUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostAdminUsersLockResponse>> {
@@ -733,7 +760,7 @@ export class AdminApi extends runtime.BaseAPI implements AdminApiInterface {
     }
 
     /**
-     * Desbloquea a un usuario previamente bloqueado y reinicia su contador de intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
+     * Desbloquea a un usuario de la plataforma y reinicia sus intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
      * Desbloquear usuario
      */
     async mobileUnlockAdminUser(requestParameters: MobileUnlockAdminUserRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostAdminUsersLockResponse> {
@@ -762,22 +789,3 @@ export const MobileGetAdminLicensesSortOrderEnum = {
     Desc: 'desc'
 } as const;
 export type MobileGetAdminLicensesSortOrderEnum = typeof MobileGetAdminLicensesSortOrderEnum[keyof typeof MobileGetAdminLicensesSortOrderEnum];
-/**
- * @export
- */
-export const MobileGetAdminLicensesStatusFilterEnum = {
-    All: 'all',
-    True: 'true',
-    False: 'false'
-} as const;
-export type MobileGetAdminLicensesStatusFilterEnum = typeof MobileGetAdminLicensesStatusFilterEnum[keyof typeof MobileGetAdminLicensesStatusFilterEnum];
-/**
- * @export
- */
-export const MobileGetAdminLicensesTypeFilterEnum = {
-    All: 'all',
-    Demo: 'demo',
-    AdminTest: 'admin_test',
-    Standard: 'standard'
-} as const;
-export type MobileGetAdminLicensesTypeFilterEnum = typeof MobileGetAdminLicensesTypeFilterEnum[keyof typeof MobileGetAdminLicensesTypeFilterEnum];

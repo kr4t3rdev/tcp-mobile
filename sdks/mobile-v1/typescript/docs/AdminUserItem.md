@@ -14,8 +14,8 @@ Name | Type
 `onboardingType` | string
 `onboardingStatus` | string
 `createdAt` | Date
-`expiresAt` | string
-`lockedUntil` | string
+`expiresAt` | Date
+`lockedUntil` | Date
 `avatar` | string
 `tenantRole` | string
 `tenantId` | string

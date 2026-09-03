@@ -138,16 +138,32 @@ All URIs are relative to */api/mobile/v1*
 *AuthApi* | [**mobilePostAuthLogin**](docs/AuthApi.md#mobilepostauthlogin) | **POST** /auth/login | Iniciar sesión móvil
 *AuthApi* | [**mobilePostAuthLogout**](docs/AuthApi.md#mobilepostauthlogout) | **POST** /auth/logout | Cerrar sesión actual
 *AuthApi* | [**mobilePostAuthRefresh**](docs/AuthApi.md#mobilepostauthrefresh) | **POST** /auth/refresh | Renovar tokens de sesión
+*AuthApi* | [**mobilePostAuthRegister**](docs/AuthApi.md#mobilepostauthregister) | **POST** /auth/register | Registrar cuenta móvil
 *AuthApi* | [**mobilePostAuthTenants**](docs/AuthApi.md#mobilepostauthtenants) | **POST** /auth/tenants | Cambiar tenant activo
+*ClientsApi* | [**mobileDeleteClientsById**](docs/ClientsApi.md#mobiledeleteclientsbyid) | **DELETE** /clients/{id} | Eliminar cliente
+*ClientsApi* | [**mobileGetClients**](docs/ClientsApi.md#mobilegetclients) | **GET** /clients | Listar clientes
+*ClientsApi* | [**mobileGetClientsById**](docs/ClientsApi.md#mobilegetclientsbyid) | **GET** /clients/{id} | Consultar cliente
+*ClientsApi* | [**mobilePostClientsCreate**](docs/ClientsApi.md#mobilepostclientscreate) | **POST** /clients/create | Crear cliente
+*ClientsApi* | [**mobilePutClientsById**](docs/ClientsApi.md#mobileputclientsbyid) | **PUT** /clients/{id} | Editar cliente
 *DashboardApi* | [**mobileGetDashboardStats**](docs/DashboardApi.md#mobilegetdashboardstats) | **GET** /dashboard/stats | Consultar indicadores del panel principal
 *ProductsApi* | [**mobileGetProducts**](docs/ProductsApi.md#mobilegetproducts) | **GET** /products | Consultar productos
 *ProductsApi* | [**mobileGetProductsById**](docs/ProductsApi.md#mobilegetproductsbyid) | **GET** /products/{id} | Consultar producto
 *ProductsApi* | [**mobileGetProductsStock**](docs/ProductsApi.md#mobilegetproductsstock) | **GET** /products/stock | Consultar existencias por ubicación
+*ProvidersApi* | [**mobileDeleteProvidersById**](docs/ProvidersApi.md#mobiledeleteprovidersbyid) | **DELETE** /providers/{id} | Eliminar proveedor
+*ProvidersApi* | [**mobileGetProviders**](docs/ProvidersApi.md#mobilegetproviders) | **GET** /providers | Listar proveedores
+*ProvidersApi* | [**mobileGetProvidersById**](docs/ProvidersApi.md#mobilegetprovidersbyid) | **GET** /providers/{id} | Consultar proveedor
+*ProvidersApi* | [**mobilePostProvidersCreate**](docs/ProvidersApi.md#mobilepostproviderscreate) | **POST** /providers/create | Crear proveedor
+*ProvidersApi* | [**mobilePutProvidersById**](docs/ProvidersApi.md#mobileputprovidersbyid) | **PUT** /providers/{id} | Editar proveedor
 *SalesApi* | [**mobileGetSales**](docs/SalesApi.md#mobilegetsales) | **GET** /sales | Consultar ventas
 *SalesApi* | [**mobileGetSalesById**](docs/SalesApi.md#mobilegetsalesbyid) | **GET** /sales/{id} | Consultar venta
 *SalesApi* | [**mobilePatchSalesByIdUpdate**](docs/SalesApi.md#mobilepatchsalesbyidupdate) | **PATCH** /sales/{id}/update | Actualizar datos de venta
 *SalesApi* | [**mobilePostSalesByIdCancel**](docs/SalesApi.md#mobilepostsalesbyidcancel) | **POST** /sales/{id}/cancel | Anular venta
 *SalesApi* | [**mobilePostSalesCreate**](docs/SalesApi.md#mobilepostsalescreate) | **POST** /sales/create | Registrar venta
+*WarehousesApi* | [**mobileDeleteWarehousesById**](docs/WarehousesApi.md#mobiledeletewarehousesbyid) | **DELETE** /warehouses/{id} | Eliminar almacén
+*WarehousesApi* | [**mobileGetWarehouses**](docs/WarehousesApi.md#mobilegetwarehouses) | **GET** /warehouses | Listar almacenes
+*WarehousesApi* | [**mobileGetWarehousesById**](docs/WarehousesApi.md#mobilegetwarehousesbyid) | **GET** /warehouses/{id} | Consultar almacén
+*WarehousesApi* | [**mobilePostWarehousesCreate**](docs/WarehousesApi.md#mobilepostwarehousescreate) | **POST** /warehouses/create | Crear almacén
+*WarehousesApi* | [**mobilePutWarehousesById**](docs/WarehousesApi.md#mobileputwarehousesbyid) | **PUT** /warehouses/{id} | Editar almacén
 
 
 ### Models
@@ -182,6 +198,11 @@ All URIs are relative to */api/mobile/v1*
 - [AdminUserLite](docs/AdminUserLite.md)
 - [Advance](docs/Advance.md)
 - [AdvanceWorkflowResult](docs/AdvanceWorkflowResult.md)
+- [Almacen](docs/Almacen.md)
+- [AlmacenCreateRequest](docs/AlmacenCreateRequest.md)
+- [AlmacenDeleteResponse](docs/AlmacenDeleteResponse.md)
+- [AlmacenListResponse](docs/AlmacenListResponse.md)
+- [AlmacenUpdateRequest](docs/AlmacenUpdateRequest.md)
 - [ApiError](docs/ApiError.md)
 - [ApproveAdminMembershipRequest](docs/ApproveAdminMembershipRequest.md)
 - [AuditLog](docs/AuditLog.md)
@@ -204,6 +225,11 @@ All URIs are relative to */api/mobile/v1*
 - [CashLoanCreateRequest](docs/CashLoanCreateRequest.md)
 - [CashOperationUpdateRequest](docs/CashOperationUpdateRequest.md)
 - [CashPaymentRequest](docs/CashPaymentRequest.md)
+- [Cliente](docs/Cliente.md)
+- [ClienteCreateRequest](docs/ClienteCreateRequest.md)
+- [ClienteDeleteResponse](docs/ClienteDeleteResponse.md)
+- [ClienteListResponse](docs/ClienteListResponse.md)
+- [ClienteUpdateRequest](docs/ClienteUpdateRequest.md)
 - [Currency](docs/Currency.md)
 - [DeleteAccountingAdvancesIdResponse](docs/DeleteAccountingAdvancesIdResponse.md)
 - [DeleteAccountingPaymentTypesIdResponse](docs/DeleteAccountingPaymentTypesIdResponse.md)
@@ -294,6 +320,11 @@ All URIs are relative to */api/mobile/v1*
 - [PostSalesCreateResponse](docs/PostSalesCreateResponse.md)
 - [PostSalesIdCancelResponse](docs/PostSalesIdCancelResponse.md)
 - [Product](docs/Product.md)
+- [Proveedor](docs/Proveedor.md)
+- [ProveedorCreateRequest](docs/ProveedorCreateRequest.md)
+- [ProveedorDeleteResponse](docs/ProveedorDeleteResponse.md)
+- [ProveedorListResponse](docs/ProveedorListResponse.md)
+- [ProveedorUpdateRequest](docs/ProveedorUpdateRequest.md)
 - [PutAccountingAdvancesIdResponse](docs/PutAccountingAdvancesIdResponse.md)
 - [PutAccountingCashDebtsIdResponse](docs/PutAccountingCashDebtsIdResponse.md)
 - [PutAccountingCashLoansIdResponse](docs/PutAccountingCashLoansIdResponse.md)
@@ -304,6 +335,8 @@ All URIs are relative to */api/mobile/v1*
 - [ReconciliationModules](docs/ReconciliationModules.md)
 - [ReconciliationOverviewStats](docs/ReconciliationOverviewStats.md)
 - [RefreshRequest](docs/RefreshRequest.md)
+- [RegisterRequest](docs/RegisterRequest.md)
+- [RegisterResponse](docs/RegisterResponse.md)
 - [RejectAdminMembershipRequest](docs/RejectAdminMembershipRequest.md)
 - [ReportFilters](docs/ReportFilters.md)
 - [ReportResult](docs/ReportResult.md)

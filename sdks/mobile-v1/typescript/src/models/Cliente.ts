@@ -16,106 +16,108 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface Client
+ * @interface Cliente
  */
-export interface Client {
+export interface Cliente {
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
-    clienteId?: string;
+    clienteId: string;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
-    nombre?: string;
+    nombre: string;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
     direccion?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
     telefono?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
     logoUrl?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
     numeroCuentaCUP?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
     numeroCuentaUSD?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Client
+     * @memberof Cliente
      */
     numeroContrato?: string | null;
     /**
      * 
-     * @type {string}
-     * @memberof Client
+     * @type {Date}
+     * @memberof Cliente
      */
-    createdAt?: string;
+    createdAt?: Date;
     /**
      * 
-     * @type {string}
-     * @memberof Client
+     * @type {Date}
+     * @memberof Cliente
      */
-    updatedAt?: string;
+    updatedAt?: Date;
 }
 
 /**
- * Check if a given object implements the Client interface.
+ * Check if a given object implements the Cliente interface.
  */
-export function instanceOfClient(value: object): value is Client {
+export function instanceOfCliente(value: object): value is Cliente {
+    if (!('clienteId' in value) || value['clienteId'] === undefined) return false;
+    if (!('nombre' in value) || value['nombre'] === undefined) return false;
     return true;
 }
 
-export function ClientFromJSON(json: any): Client {
-    return ClientFromJSONTyped(json, false);
+export function ClienteFromJSON(json: any): Cliente {
+    return ClienteFromJSONTyped(json, false);
 }
 
-export function ClientFromJSONTyped(json: any, ignoreDiscriminator: boolean): Client {
+export function ClienteFromJSONTyped(json: any, ignoreDiscriminator: boolean): Cliente {
     if (json == null) {
         return json;
     }
     return {
         
-        'clienteId': json['clienteId'] == null ? undefined : json['clienteId'],
-        'nombre': json['nombre'] == null ? undefined : json['nombre'],
+        'clienteId': json['clienteId'],
+        'nombre': json['nombre'],
         'direccion': json['direccion'] == null ? undefined : json['direccion'],
         'telefono': json['telefono'] == null ? undefined : json['telefono'],
         'logoUrl': json['logoUrl'] == null ? undefined : json['logoUrl'],
         'numeroCuentaCUP': json['numeroCuentaCUP'] == null ? undefined : json['numeroCuentaCUP'],
         'numeroCuentaUSD': json['numeroCuentaUSD'] == null ? undefined : json['numeroCuentaUSD'],
         'numeroContrato': json['numeroContrato'] == null ? undefined : json['numeroContrato'],
-        'createdAt': json['createdAt'] == null ? undefined : json['createdAt'],
-        'updatedAt': json['updatedAt'] == null ? undefined : json['updatedAt'],
+        'createdAt': json['createdAt'] == null ? undefined : (new Date(json['createdAt'])),
+        'updatedAt': json['updatedAt'] == null ? undefined : (new Date(json['updatedAt'])),
     };
 }
 
-export function ClientToJSON(json: any): Client {
-    return ClientToJSONTyped(json, false);
+export function ClienteToJSON(json: any): Cliente {
+    return ClienteToJSONTyped(json, false);
 }
 
-export function ClientToJSONTyped(value?: Client | null, ignoreDiscriminator: boolean = false): any {
+export function ClienteToJSONTyped(value?: Cliente | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -130,7 +132,8 @@ export function ClientToJSONTyped(value?: Client | null, ignoreDiscriminator: bo
         'numeroCuentaCUP': value['numeroCuentaCUP'],
         'numeroCuentaUSD': value['numeroCuentaUSD'],
         'numeroContrato': value['numeroContrato'],
-        'createdAt': value['createdAt'],
-        'updatedAt': value['updatedAt'],
+        'createdAt': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),
+        'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : value['updatedAt'].toISOString(),
     };
 }
+

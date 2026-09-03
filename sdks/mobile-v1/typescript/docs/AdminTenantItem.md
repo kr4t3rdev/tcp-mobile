@@ -9,7 +9,7 @@ Name | Type
 `tenantId` | string
 `nombre` | string
 `createdAt` | Date
-`updatedAt` | string
+`updatedAt` | Date
 `totalUsers` | number
 `plan` | string
 `planId` | string

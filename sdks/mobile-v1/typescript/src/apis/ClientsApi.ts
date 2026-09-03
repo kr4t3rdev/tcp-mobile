@@ -16,31 +16,25 @@
 import * as runtime from '../runtime';
 import type {
   ApiError,
-  DeleteClientsByIdResponse,
-  GetClientsByIdResponse,
-  GetClientsResponse,
-  PostClientsCreateRequest,
-  PostClientsCreateResponse,
-  PutClientsByIdUpdateRequest,
-  PutClientsByIdUpdateResponse,
+  Cliente,
+  ClienteCreateRequest,
+  ClienteDeleteResponse,
+  ClienteListResponse,
+  ClienteUpdateRequest,
 } from '../models/index';
 import {
     ApiErrorFromJSON,
     ApiErrorToJSON,
-    DeleteClientsByIdResponseFromJSON,
-    DeleteClientsByIdResponseToJSON,
-    GetClientsByIdResponseFromJSON,
-    GetClientsByIdResponseToJSON,
-    GetClientsResponseFromJSON,
-    GetClientsResponseToJSON,
-    PostClientsCreateRequestFromJSON,
-    PostClientsCreateRequestToJSON,
-    PostClientsCreateResponseFromJSON,
-    PostClientsCreateResponseToJSON,
-    PutClientsByIdUpdateRequestFromJSON,
-    PutClientsByIdUpdateRequestToJSON,
-    PutClientsByIdUpdateResponseFromJSON,
-    PutClientsByIdUpdateResponseToJSON,
+    ClienteFromJSON,
+    ClienteToJSON,
+    ClienteCreateRequestFromJSON,
+    ClienteCreateRequestToJSON,
+    ClienteDeleteResponseFromJSON,
+    ClienteDeleteResponseToJSON,
+    ClienteListResponseFromJSON,
+    ClienteListResponseToJSON,
+    ClienteUpdateRequestFromJSON,
+    ClienteUpdateRequestToJSON,
 } from '../models/index';
 
 export interface MobileDeleteClientsByIdRequest {
@@ -52,12 +46,12 @@ export interface MobileGetClientsByIdRequest {
 }
 
 export interface MobilePostClientsCreateRequest {
-    postClientsCreateRequest?: PostClientsCreateRequest;
+    clienteCreateRequest: ClienteCreateRequest;
 }
 
-export interface MobilePutClientsByIdUpdateRequest {
+export interface MobilePutClientsByIdRequest {
     id: string;
-    putClientsByIdUpdateRequest?: PutClientsByIdUpdateRequest;
+    clienteUpdateRequest: ClienteUpdateRequest;
 }
 
 /**
@@ -68,84 +62,84 @@ export interface MobilePutClientsByIdUpdateRequest {
  */
 export interface ClientsApiInterface {
     /**
-     * Elimina un cliente del tenant.
+     * Elimina un cliente del tenant activo y devuelve la confirmación.
      * @summary Eliminar cliente
      * @param {string} id Identificador del cliente.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ClientsApiInterface
      */
-    mobileDeleteClientsByIdRaw(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteClientsByIdResponse>>;
+    mobileDeleteClientsByIdRaw(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ClienteDeleteResponse>>;
 
     /**
-     * Elimina un cliente del tenant.
+     * Elimina un cliente del tenant activo y devuelve la confirmación.
      * Eliminar cliente
      */
-    mobileDeleteClientsById(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteClientsByIdResponse>;
+    mobileDeleteClientsById(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ClienteDeleteResponse>;
 
     /**
-     * Devuelve la lista de clientes del tenant autenticado.
-     * @summary Consultar clientes
+     * Devuelve los clientes del tenant activo ordenados por creación descendente.
+     * @summary Listar clientes
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ClientsApiInterface
      */
-    mobileGetClientsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetClientsResponse>>;
+    mobileGetClientsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ClienteListResponse>>;
 
     /**
-     * Devuelve la lista de clientes del tenant autenticado.
-     * Consultar clientes
+     * Devuelve los clientes del tenant activo ordenados por creación descendente.
+     * Listar clientes
      */
-    mobileGetClients(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetClientsResponse>;
+    mobileGetClients(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ClienteListResponse>;
 
     /**
-     * Devuelve los datos completos de un cliente.
-     * @summary Detalle de cliente
+     * Devuelve el detalle de un cliente del tenant activo.
+     * @summary Consultar cliente
      * @param {string} id Identificador del cliente.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ClientsApiInterface
      */
-    mobileGetClientsByIdRaw(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetClientsByIdResponse>>;
+    mobileGetClientsByIdRaw(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Cliente>>;
 
     /**
-     * Devuelve los datos completos de un cliente.
-     * Detalle de cliente
+     * Devuelve el detalle de un cliente del tenant activo.
+     * Consultar cliente
      */
-    mobileGetClientsById(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetClientsByIdResponse>;
+    mobileGetClientsById(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Cliente>;
 
     /**
-     * Crea un nuevo cliente con los datos proporcionados.
+     * Crea un cliente en el tenant activo y devuelve el registro creado.
      * @summary Crear cliente
-     * @param {PostClientsCreateRequest} [postClientsCreateRequest] 
+     * @param {ClienteCreateRequest} clienteCreateRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ClientsApiInterface
      */
-    mobilePostClientsCreateRaw(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostClientsCreateResponse>>;
+    mobilePostClientsCreateRaw(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Cliente>>;
 
     /**
-     * Crea un nuevo cliente con los datos proporcionados.
+     * Crea un cliente en el tenant activo y devuelve el registro creado.
      * Crear cliente
      */
-    mobilePostClientsCreate(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostClientsCreateResponse>;
+    mobilePostClientsCreate(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Cliente>;
 
     /**
-     * Actualiza los datos de un cliente existente.
-     * @summary Actualizar cliente
+     * Actualiza los datos de un cliente del tenant activo y devuelve el registro actualizado.
+     * @summary Editar cliente
      * @param {string} id Identificador del cliente.
-     * @param {PutClientsByIdUpdateRequest} [putClientsByIdUpdateRequest] 
+     * @param {ClienteUpdateRequest} clienteUpdateRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ClientsApiInterface
      */
-    mobilePutClientsByIdUpdateRaw(requestParameters: MobilePutClientsByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PutClientsByIdUpdateResponse>>;
+    mobilePutClientsByIdRaw(requestParameters: MobilePutClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Cliente>>;
 
     /**
-     * Actualiza los datos de un cliente existente.
-     * Actualizar cliente
+     * Actualiza los datos de un cliente del tenant activo y devuelve el registro actualizado.
+     * Editar cliente
      */
-    mobilePutClientsByIdUpdate(requestParameters: MobilePutClientsByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PutClientsByIdUpdateResponse>;
+    mobilePutClientsById(requestParameters: MobilePutClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Cliente>;
 
 }
 
@@ -155,10 +149,10 @@ export interface ClientsApiInterface {
 export class ClientsApi extends runtime.BaseAPI implements ClientsApiInterface {
 
     /**
-     * Elimina un cliente del tenant.
+     * Elimina un cliente del tenant activo y devuelve la confirmación.
      * Eliminar cliente
      */
-    async mobileDeleteClientsByIdRaw(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteClientsByIdResponse>> {
+    async mobileDeleteClientsByIdRaw(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ClienteDeleteResponse>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -189,23 +183,23 @@ export class ClientsApi extends runtime.BaseAPI implements ClientsApiInterface {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => DeleteClientsByIdResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClienteDeleteResponseFromJSON(jsonValue));
     }
 
     /**
-     * Elimina un cliente del tenant.
+     * Elimina un cliente del tenant activo y devuelve la confirmación.
      * Eliminar cliente
      */
-    async mobileDeleteClientsById(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteClientsByIdResponse> {
+    async mobileDeleteClientsById(requestParameters: MobileDeleteClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ClienteDeleteResponse> {
         const response = await this.mobileDeleteClientsByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Devuelve la lista de clientes del tenant autenticado.
-     * Consultar clientes
+     * Devuelve los clientes del tenant activo ordenados por creación descendente.
+     * Listar clientes
      */
-    async mobileGetClientsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetClientsResponse>> {
+    async mobileGetClientsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ClienteListResponse>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -228,23 +222,23 @@ export class ClientsApi extends runtime.BaseAPI implements ClientsApiInterface {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetClientsResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClienteListResponseFromJSON(jsonValue));
     }
 
     /**
-     * Devuelve la lista de clientes del tenant autenticado.
-     * Consultar clientes
+     * Devuelve los clientes del tenant activo ordenados por creación descendente.
+     * Listar clientes
      */
-    async mobileGetClients(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetClientsResponse> {
+    async mobileGetClients(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ClienteListResponse> {
         const response = await this.mobileGetClientsRaw(initOverrides);
         return await response.value();
     }
 
     /**
-     * Devuelve los datos completos de un cliente.
-     * Detalle de cliente
+     * Devuelve el detalle de un cliente del tenant activo.
+     * Consultar cliente
      */
-    async mobileGetClientsByIdRaw(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetClientsByIdResponse>> {
+    async mobileGetClientsByIdRaw(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Cliente>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -275,23 +269,30 @@ export class ClientsApi extends runtime.BaseAPI implements ClientsApiInterface {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetClientsByIdResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClienteFromJSON(jsonValue));
     }
 
     /**
-     * Devuelve los datos completos de un cliente.
-     * Detalle de cliente
+     * Devuelve el detalle de un cliente del tenant activo.
+     * Consultar cliente
      */
-    async mobileGetClientsById(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetClientsByIdResponse> {
+    async mobileGetClientsById(requestParameters: MobileGetClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Cliente> {
         const response = await this.mobileGetClientsByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Crea un nuevo cliente con los datos proporcionados.
+     * Crea un cliente en el tenant activo y devuelve el registro creado.
      * Crear cliente
      */
-    async mobilePostClientsCreateRaw(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostClientsCreateResponse>> {
+    async mobilePostClientsCreateRaw(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Cliente>> {
+        if (requestParameters['clienteCreateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'clienteCreateRequest',
+                'Required parameter "clienteCreateRequest" was null or undefined when calling mobilePostClientsCreate().'
+            );
+        }
+
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -314,30 +315,37 @@ export class ClientsApi extends runtime.BaseAPI implements ClientsApiInterface {
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: PostClientsCreateRequestToJSON(requestParameters['postClientsCreateRequest']),
+            body: ClienteCreateRequestToJSON(requestParameters['clienteCreateRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PostClientsCreateResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClienteFromJSON(jsonValue));
     }
 
     /**
-     * Crea un nuevo cliente con los datos proporcionados.
+     * Crea un cliente en el tenant activo y devuelve el registro creado.
      * Crear cliente
      */
-    async mobilePostClientsCreate(requestParameters: MobilePostClientsCreateRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostClientsCreateResponse> {
+    async mobilePostClientsCreate(requestParameters: MobilePostClientsCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Cliente> {
         const response = await this.mobilePostClientsCreateRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Actualiza los datos de un cliente existente.
-     * Actualizar cliente
+     * Actualiza los datos de un cliente del tenant activo y devuelve el registro actualizado.
+     * Editar cliente
      */
-    async mobilePutClientsByIdUpdateRaw(requestParameters: MobilePutClientsByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PutClientsByIdUpdateResponse>> {
+    async mobilePutClientsByIdRaw(requestParameters: MobilePutClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Cliente>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
-                'Required parameter "id" was null or undefined when calling mobilePutClientsByIdUpdate().'
+                'Required parameter "id" was null or undefined when calling mobilePutClientsById().'
+            );
+        }
+
+        if (requestParameters['clienteUpdateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'clienteUpdateRequest',
+                'Required parameter "clienteUpdateRequest" was null or undefined when calling mobilePutClientsById().'
             );
         }
 
@@ -364,18 +372,18 @@ export class ClientsApi extends runtime.BaseAPI implements ClientsApiInterface {
             method: 'PUT',
             headers: headerParameters,
             query: queryParameters,
-            body: PutClientsByIdUpdateRequestToJSON(requestParameters['putClientsByIdUpdateRequest']),
+            body: ClienteUpdateRequestToJSON(requestParameters['clienteUpdateRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PutClientsByIdUpdateResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ClienteFromJSON(jsonValue));
     }
 
     /**
-     * Actualiza los datos de un cliente existente.
-     * Actualizar cliente
+     * Actualiza los datos de un cliente del tenant activo y devuelve el registro actualizado.
+     * Editar cliente
      */
-    async mobilePutClientsByIdUpdate(requestParameters: MobilePutClientsByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PutClientsByIdUpdateResponse> {
-        const response = await this.mobilePutClientsByIdUpdateRaw(requestParameters, initOverrides);
+    async mobilePutClientsById(requestParameters: MobilePutClientsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Cliente> {
+        const response = await this.mobilePutClientsByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

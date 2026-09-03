@@ -10,8 +10,8 @@ Name | Type
 `tenantId` | string
 `planId` | string
 `activa` | boolean
-`inicio` | string
-`expiracion` | string
+`inicio` | Date
+`expiracion` | Date
 `isDemo` | boolean
 `isAdminTest` | boolean
 `createdAt` | Date

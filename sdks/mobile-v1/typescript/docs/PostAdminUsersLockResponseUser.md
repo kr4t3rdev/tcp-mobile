@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `userId` | string
-`lockedUntil` | string
+`lockedUntil` | Date
 `loginAttempts` | number
 
 ## Example

@@ -16,102 +16,78 @@ import { mapValues } from '../runtime';
 /**
  * 
  * @export
- * @interface Provider
+ * @interface ProveedorCreateRequest
  */
-export interface Provider {
+export interface ProveedorCreateRequest {
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
-    vendorId?: string;
+    nombre: string;
     /**
      * 
      * @type {string}
-     * @memberof Provider
-     */
-    nombre?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     contacto?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     direccion?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     telefono?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     cuentaCUP?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     cuentaUSD?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     logo?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof Provider
+     * @memberof ProveedorCreateRequest
      */
     contrato?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Provider
-     */
-    vendorCode?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof Provider
-     */
-    createdAt?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof Provider
-     */
-    updatedAt?: string;
 }
 
 /**
- * Check if a given object implements the Provider interface.
+ * Check if a given object implements the ProveedorCreateRequest interface.
  */
-export function instanceOfProvider(value: object): value is Provider {
+export function instanceOfProveedorCreateRequest(value: object): value is ProveedorCreateRequest {
+    if (!('nombre' in value) || value['nombre'] === undefined) return false;
     return true;
 }
 
-export function ProviderFromJSON(json: any): Provider {
-    return ProviderFromJSONTyped(json, false);
+export function ProveedorCreateRequestFromJSON(json: any): ProveedorCreateRequest {
+    return ProveedorCreateRequestFromJSONTyped(json, false);
 }
 
-export function ProviderFromJSONTyped(json: any, ignoreDiscriminator: boolean): Provider {
+export function ProveedorCreateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): ProveedorCreateRequest {
     if (json == null) {
         return json;
     }
     return {
         
-        'vendorId': json['vendorId'] == null ? undefined : json['vendorId'],
-        'nombre': json['nombre'] == null ? undefined : json['nombre'],
+        'nombre': json['nombre'],
         'contacto': json['contacto'] == null ? undefined : json['contacto'],
         'direccion': json['direccion'] == null ? undefined : json['direccion'],
         'telefono': json['telefono'] == null ? undefined : json['telefono'],
@@ -119,24 +95,20 @@ export function ProviderFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'cuentaUSD': json['cuentaUSD'] == null ? undefined : json['cuentaUSD'],
         'logo': json['logo'] == null ? undefined : json['logo'],
         'contrato': json['contrato'] == null ? undefined : json['contrato'],
-        'vendorCode': json['vendorCode'] == null ? undefined : json['vendorCode'],
-        'createdAt': json['createdAt'] == null ? undefined : json['createdAt'],
-        'updatedAt': json['updatedAt'] == null ? undefined : json['updatedAt'],
     };
 }
 
-export function ProviderToJSON(json: any): Provider {
-    return ProviderToJSONTyped(json, false);
+export function ProveedorCreateRequestToJSON(json: any): ProveedorCreateRequest {
+    return ProveedorCreateRequestToJSONTyped(json, false);
 }
 
-export function ProviderToJSONTyped(value?: Provider | null, ignoreDiscriminator: boolean = false): any {
+export function ProveedorCreateRequestToJSONTyped(value?: ProveedorCreateRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
-        'vendorId': value['vendorId'],
         'nombre': value['nombre'],
         'contacto': value['contacto'],
         'direccion': value['direccion'],
@@ -145,8 +117,6 @@ export function ProviderToJSONTyped(value?: Provider | null, ignoreDiscriminator
         'cuentaUSD': value['cuentaUSD'],
         'logo': value['logo'],
         'contrato': value['contrato'],
-        'vendorCode': value['vendorCode'],
-        'createdAt': value['createdAt'],
-        'updatedAt': value['updatedAt'],
     };
 }
+

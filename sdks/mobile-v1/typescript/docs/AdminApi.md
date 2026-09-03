@@ -84,11 +84,11 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Operación completada |  -  |
-| **400** | Datos inválidos |  -  |
+| **400** | Solicitud inválida |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
-| **404** | Solicitud no encontrada |  -  |
-| **409** | Solicitud ya activa |  -  |
+| **404** | No encontrado |  -  |
+| **409** | La membresía ya está activa |  -  |
 | **500** | Error interno |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -162,7 +162,7 @@ This endpoint does not need any parameter.
 
 ## mobileGetAdminLicenseStats
 
-> GetAdminLicenseStatsResponse mobileGetAdminLicenseStats()
+> GetAdminLicenseStatsResponse mobileGetAdminLicenseStats(search, planFilter, statusFilter, typeFilter)
 
 Consultar métricas de licencias
 
@@ -185,8 +185,19 @@ async function example() {
   });
   const api = new AdminApi(config);
 
+  const body = {
+    // string | Búsqueda por identificador, empresa o responsable. (optional)
+    search: search_example,
+    // string | Filtro por plan. (optional)
+    planFilter: planFilter_example,
+    // string | Filtro por estado. (optional)
+    statusFilter: statusFilter_example,
+    // string | Filtro por tipo. (optional)
+    typeFilter: typeFilter_example,
+  } satisfies MobileGetAdminLicenseStatsRequest;
+
   try {
-    const data = await api.mobileGetAdminLicenseStats();
+    const data = await api.mobileGetAdminLicenseStats(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -199,7 +210,13 @@ example().catch(console.error);
 
 ### Parameters
 
-This endpoint does not need any parameter.
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **search** | `string` | Búsqueda por identificador, empresa o responsable. | [Optional] [Defaults to `undefined`] |
+| **planFilter** | `string` | Filtro por plan. | [Optional] [Defaults to `undefined`] |
+| **statusFilter** | `string` | Filtro por estado. | [Optional] [Defaults to `undefined`] |
+| **typeFilter** | `string` | Filtro por tipo. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -219,6 +236,7 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Operación completada |  -  |
+| **400** | Solicitud inválida |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
 | **500** | Error interno |  -  |
@@ -252,21 +270,21 @@ async function example() {
   const api = new AdminApi(config);
 
   const body = {
-    // number | Número de página a consultar. (optional)
+    // number | Número de página. (optional)
     page: 56,
-    // number | Cantidad de licencias por página. (optional)
+    // number | Elementos por página. (optional)
     limit: 56,
-    // 'createdAt' | 'expiracion' | 'activa' | 'tenantId' | 'planId' | Campo por el cual se ordenan las licencias. (optional)
+    // 'createdAt' | 'expiracion' | 'activa' | 'tenantId' | 'planId' | Campo de ordenamiento. (optional)
     sortBy: sortBy_example,
     // 'asc' | 'desc' | Dirección del ordenamiento. (optional)
     sortOrder: sortOrder_example,
-    // string | Texto de búsqueda por identificador, empresa o responsable. (optional)
+    // string | Búsqueda por identificador, empresa o responsable. (optional)
     search: search_example,
-    // string | Identificador del plan para filtrar. (optional)
+    // string | Filtro por plan. (optional)
     planFilter: planFilter_example,
-    // 'all' | 'true' | 'false' | Filtro por estado activo o inactivo. (optional)
+    // string | Filtro por estado. (optional)
     statusFilter: statusFilter_example,
-    // 'all' | 'demo' | 'admin_test' | 'standard' | Filtro por tipo de licencia. (optional)
+    // string | Filtro por tipo. (optional)
     typeFilter: typeFilter_example,
   } satisfies MobileGetAdminLicensesRequest;
 
@@ -287,14 +305,14 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **page** | `number` | Número de página a consultar. | [Optional] [Defaults to `undefined`] |
-| **limit** | `number` | Cantidad de licencias por página. | [Optional] [Defaults to `undefined`] |
-| **sortBy** | `createdAt`, `expiracion`, `activa`, `tenantId`, `planId` | Campo por el cual se ordenan las licencias. | [Optional] [Defaults to `undefined`] [Enum: createdAt, expiracion, activa, tenantId, planId] |
+| **page** | `number` | Número de página. | [Optional] [Defaults to `undefined`] |
+| **limit** | `number` | Elementos por página. | [Optional] [Defaults to `undefined`] |
+| **sortBy** | `createdAt`, `expiracion`, `activa`, `tenantId`, `planId` | Campo de ordenamiento. | [Optional] [Defaults to `undefined`] [Enum: createdAt, expiracion, activa, tenantId, planId] |
 | **sortOrder** | `asc`, `desc` | Dirección del ordenamiento. | [Optional] [Defaults to `undefined`] [Enum: asc, desc] |
-| **search** | `string` | Texto de búsqueda por identificador, empresa o responsable. | [Optional] [Defaults to `undefined`] |
-| **planFilter** | `string` | Identificador del plan para filtrar. | [Optional] [Defaults to `undefined`] |
-| **statusFilter** | `all`, `true`, `false` | Filtro por estado activo o inactivo. | [Optional] [Defaults to `undefined`] [Enum: all, true, false] |
-| **typeFilter** | `all`, `demo`, `admin_test`, `standard` | Filtro por tipo de licencia. | [Optional] [Defaults to `undefined`] [Enum: all, demo, admin_test, standard] |
+| **search** | `string` | Búsqueda por identificador, empresa o responsable. | [Optional] [Defaults to `undefined`] |
+| **planFilter** | `string` | Filtro por plan. | [Optional] [Defaults to `undefined`] |
+| **statusFilter** | `string` | Filtro por estado. | [Optional] [Defaults to `undefined`] |
+| **typeFilter** | `string` | Filtro por tipo. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -314,6 +332,7 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Operación completada |  -  |
+| **400** | Solicitud inválida |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
 | **500** | Error interno |  -  |
@@ -479,9 +498,9 @@ async function example() {
   const api = new AdminApi(config);
 
   const body = {
-    // string | Identificador opcional de la empresa para filtrar sus integrantes. (optional)
+    // string | Identificador de la empresa para acotar la consulta. (optional)
     tenantId: tenantId_example,
-    // number | Cantidad máxima de usuarios a devolver. (optional)
+    // number | Cantidad máxima de usuarios. (optional)
     limit: 56,
   } satisfies MobileGetAdminUsersRequest;
 
@@ -502,8 +521,8 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **tenantId** | `string` | Identificador opcional de la empresa para filtrar sus integrantes. | [Optional] [Defaults to `undefined`] |
-| **limit** | `number` | Cantidad máxima de usuarios a devolver. | [Optional] [Defaults to `undefined`] |
+| **tenantId** | `string` | Identificador de la empresa para acotar la consulta. | [Optional] [Defaults to `undefined`] |
+| **limit** | `number` | Cantidad máxima de usuarios. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -597,10 +616,10 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Operación completada |  -  |
-| **400** | Datos inválidos |  -  |
+| **400** | Solicitud inválida |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
-| **404** | Usuario no encontrado |  -  |
+| **404** | No encontrado |  -  |
 | **500** | Error interno |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -673,10 +692,9 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Operación completada |  -  |
-| **400** | Datos inválidos |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
-| **404** | Solicitud no encontrada |  -  |
+| **404** | No encontrado |  -  |
 | **500** | Error interno |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -688,7 +706,7 @@ example().catch(console.error);
 
 Desbloquear usuario
 
-Desbloquea a un usuario previamente bloqueado y reinicia su contador de intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
+Desbloquea a un usuario de la plataforma y reinicia sus intentos de inicio de sesión. Devuelve el estado actualizado y su mensaje de confirmación.
 
 ### Example
 
@@ -749,10 +767,10 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Operación completada |  -  |
-| **400** | Datos inválidos |  -  |
+| **400** | Solicitud inválida |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
-| **404** | Usuario no encontrado |  -  |
+| **404** | No encontrado |  -  |
 | **500** | Error interno |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

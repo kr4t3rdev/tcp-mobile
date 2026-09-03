@@ -16,31 +16,25 @@
 import * as runtime from '../runtime';
 import type {
   ApiError,
-  DeleteProvidersByIdResponse,
-  GetProvidersByIdResponse,
-  GetProvidersResponse,
-  PostProvidersCreateRequest,
-  PostProvidersCreateResponse,
-  PutProvidersByIdUpdateRequest,
-  PutProvidersByIdUpdateResponse,
+  Proveedor,
+  ProveedorCreateRequest,
+  ProveedorDeleteResponse,
+  ProveedorListResponse,
+  ProveedorUpdateRequest,
 } from '../models/index';
 import {
     ApiErrorFromJSON,
     ApiErrorToJSON,
-    DeleteProvidersByIdResponseFromJSON,
-    DeleteProvidersByIdResponseToJSON,
-    GetProvidersByIdResponseFromJSON,
-    GetProvidersByIdResponseToJSON,
-    GetProvidersResponseFromJSON,
-    GetProvidersResponseToJSON,
-    PostProvidersCreateRequestFromJSON,
-    PostProvidersCreateRequestToJSON,
-    PostProvidersCreateResponseFromJSON,
-    PostProvidersCreateResponseToJSON,
-    PutProvidersByIdUpdateRequestFromJSON,
-    PutProvidersByIdUpdateRequestToJSON,
-    PutProvidersByIdUpdateResponseFromJSON,
-    PutProvidersByIdUpdateResponseToJSON,
+    ProveedorFromJSON,
+    ProveedorToJSON,
+    ProveedorCreateRequestFromJSON,
+    ProveedorCreateRequestToJSON,
+    ProveedorDeleteResponseFromJSON,
+    ProveedorDeleteResponseToJSON,
+    ProveedorListResponseFromJSON,
+    ProveedorListResponseToJSON,
+    ProveedorUpdateRequestFromJSON,
+    ProveedorUpdateRequestToJSON,
 } from '../models/index';
 
 export interface MobileDeleteProvidersByIdRequest {
@@ -52,12 +46,12 @@ export interface MobileGetProvidersByIdRequest {
 }
 
 export interface MobilePostProvidersCreateRequest {
-    postProvidersCreateRequest?: PostProvidersCreateRequest;
+    proveedorCreateRequest: ProveedorCreateRequest;
 }
 
-export interface MobilePutProvidersByIdUpdateRequest {
+export interface MobilePutProvidersByIdRequest {
     id: string;
-    putProvidersByIdUpdateRequest?: PutProvidersByIdUpdateRequest;
+    proveedorUpdateRequest: ProveedorUpdateRequest;
 }
 
 /**
@@ -68,84 +62,84 @@ export interface MobilePutProvidersByIdUpdateRequest {
  */
 export interface ProvidersApiInterface {
     /**
-     * Elimina un proveedor del tenant.
+     * Elimina un proveedor del tenant activo y devuelve la confirmación.
      * @summary Eliminar proveedor
      * @param {string} id Identificador del proveedor.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProvidersApiInterface
      */
-    mobileDeleteProvidersByIdRaw(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteProvidersByIdResponse>>;
+    mobileDeleteProvidersByIdRaw(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProveedorDeleteResponse>>;
 
     /**
-     * Elimina un proveedor del tenant.
+     * Elimina un proveedor del tenant activo y devuelve la confirmación.
      * Eliminar proveedor
      */
-    mobileDeleteProvidersById(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteProvidersByIdResponse>;
+    mobileDeleteProvidersById(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProveedorDeleteResponse>;
 
     /**
-     * Devuelve la lista de proveedores del tenant autenticado.
-     * @summary Consultar proveedores
+     * Devuelve los proveedores del tenant activo ordenados por creación descendente.
+     * @summary Listar proveedores
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProvidersApiInterface
      */
-    mobileGetProvidersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProvidersResponse>>;
+    mobileGetProvidersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProveedorListResponse>>;
 
     /**
-     * Devuelve la lista de proveedores del tenant autenticado.
-     * Consultar proveedores
+     * Devuelve los proveedores del tenant activo ordenados por creación descendente.
+     * Listar proveedores
      */
-    mobileGetProviders(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProvidersResponse>;
+    mobileGetProviders(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProveedorListResponse>;
 
     /**
-     * Devuelve los datos completos de un proveedor.
-     * @summary Detalle de proveedor
+     * Devuelve el detalle de un proveedor del tenant activo.
+     * @summary Consultar proveedor
      * @param {string} id Identificador del proveedor.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProvidersApiInterface
      */
-    mobileGetProvidersByIdRaw(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProvidersByIdResponse>>;
+    mobileGetProvidersByIdRaw(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Proveedor>>;
 
     /**
-     * Devuelve los datos completos de un proveedor.
-     * Detalle de proveedor
+     * Devuelve el detalle de un proveedor del tenant activo.
+     * Consultar proveedor
      */
-    mobileGetProvidersById(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProvidersByIdResponse>;
+    mobileGetProvidersById(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Proveedor>;
 
     /**
-     * Crea un nuevo proveedor con los datos proporcionados.
+     * Crea un proveedor en el tenant activo y devuelve el registro creado.
      * @summary Crear proveedor
-     * @param {PostProvidersCreateRequest} [postProvidersCreateRequest] 
+     * @param {ProveedorCreateRequest} proveedorCreateRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProvidersApiInterface
      */
-    mobilePostProvidersCreateRaw(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostProvidersCreateResponse>>;
+    mobilePostProvidersCreateRaw(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Proveedor>>;
 
     /**
-     * Crea un nuevo proveedor con los datos proporcionados.
+     * Crea un proveedor en el tenant activo y devuelve el registro creado.
      * Crear proveedor
      */
-    mobilePostProvidersCreate(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostProvidersCreateResponse>;
+    mobilePostProvidersCreate(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Proveedor>;
 
     /**
-     * Actualiza los datos de un proveedor existente.
-     * @summary Actualizar proveedor
+     * Actualiza los datos de un proveedor del tenant activo y devuelve el registro actualizado.
+     * @summary Editar proveedor
      * @param {string} id Identificador del proveedor.
-     * @param {PutProvidersByIdUpdateRequest} [putProvidersByIdUpdateRequest] 
+     * @param {ProveedorUpdateRequest} proveedorUpdateRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ProvidersApiInterface
      */
-    mobilePutProvidersByIdUpdateRaw(requestParameters: MobilePutProvidersByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PutProvidersByIdUpdateResponse>>;
+    mobilePutProvidersByIdRaw(requestParameters: MobilePutProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Proveedor>>;
 
     /**
-     * Actualiza los datos de un proveedor existente.
-     * Actualizar proveedor
+     * Actualiza los datos de un proveedor del tenant activo y devuelve el registro actualizado.
+     * Editar proveedor
      */
-    mobilePutProvidersByIdUpdate(requestParameters: MobilePutProvidersByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PutProvidersByIdUpdateResponse>;
+    mobilePutProvidersById(requestParameters: MobilePutProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Proveedor>;
 
 }
 
@@ -155,10 +149,10 @@ export interface ProvidersApiInterface {
 export class ProvidersApi extends runtime.BaseAPI implements ProvidersApiInterface {
 
     /**
-     * Elimina un proveedor del tenant.
+     * Elimina un proveedor del tenant activo y devuelve la confirmación.
      * Eliminar proveedor
      */
-    async mobileDeleteProvidersByIdRaw(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteProvidersByIdResponse>> {
+    async mobileDeleteProvidersByIdRaw(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProveedorDeleteResponse>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -189,23 +183,23 @@ export class ProvidersApi extends runtime.BaseAPI implements ProvidersApiInterfa
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => DeleteProvidersByIdResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProveedorDeleteResponseFromJSON(jsonValue));
     }
 
     /**
-     * Elimina un proveedor del tenant.
+     * Elimina un proveedor del tenant activo y devuelve la confirmación.
      * Eliminar proveedor
      */
-    async mobileDeleteProvidersById(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteProvidersByIdResponse> {
+    async mobileDeleteProvidersById(requestParameters: MobileDeleteProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProveedorDeleteResponse> {
         const response = await this.mobileDeleteProvidersByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Devuelve la lista de proveedores del tenant autenticado.
-     * Consultar proveedores
+     * Devuelve los proveedores del tenant activo ordenados por creación descendente.
+     * Listar proveedores
      */
-    async mobileGetProvidersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProvidersResponse>> {
+    async mobileGetProvidersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProveedorListResponse>> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -228,23 +222,23 @@ export class ProvidersApi extends runtime.BaseAPI implements ProvidersApiInterfa
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProvidersResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProveedorListResponseFromJSON(jsonValue));
     }
 
     /**
-     * Devuelve la lista de proveedores del tenant autenticado.
-     * Consultar proveedores
+     * Devuelve los proveedores del tenant activo ordenados por creación descendente.
+     * Listar proveedores
      */
-    async mobileGetProviders(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProvidersResponse> {
+    async mobileGetProviders(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProveedorListResponse> {
         const response = await this.mobileGetProvidersRaw(initOverrides);
         return await response.value();
     }
 
     /**
-     * Devuelve los datos completos de un proveedor.
-     * Detalle de proveedor
+     * Devuelve el detalle de un proveedor del tenant activo.
+     * Consultar proveedor
      */
-    async mobileGetProvidersByIdRaw(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProvidersByIdResponse>> {
+    async mobileGetProvidersByIdRaw(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Proveedor>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -275,23 +269,30 @@ export class ProvidersApi extends runtime.BaseAPI implements ProvidersApiInterfa
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProvidersByIdResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProveedorFromJSON(jsonValue));
     }
 
     /**
-     * Devuelve los datos completos de un proveedor.
-     * Detalle de proveedor
+     * Devuelve el detalle de un proveedor del tenant activo.
+     * Consultar proveedor
      */
-    async mobileGetProvidersById(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProvidersByIdResponse> {
+    async mobileGetProvidersById(requestParameters: MobileGetProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Proveedor> {
         const response = await this.mobileGetProvidersByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Crea un nuevo proveedor con los datos proporcionados.
+     * Crea un proveedor en el tenant activo y devuelve el registro creado.
      * Crear proveedor
      */
-    async mobilePostProvidersCreateRaw(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PostProvidersCreateResponse>> {
+    async mobilePostProvidersCreateRaw(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Proveedor>> {
+        if (requestParameters['proveedorCreateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'proveedorCreateRequest',
+                'Required parameter "proveedorCreateRequest" was null or undefined when calling mobilePostProvidersCreate().'
+            );
+        }
+
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -314,30 +315,37 @@ export class ProvidersApi extends runtime.BaseAPI implements ProvidersApiInterfa
             method: 'POST',
             headers: headerParameters,
             query: queryParameters,
-            body: PostProvidersCreateRequestToJSON(requestParameters['postProvidersCreateRequest']),
+            body: ProveedorCreateRequestToJSON(requestParameters['proveedorCreateRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PostProvidersCreateResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProveedorFromJSON(jsonValue));
     }
 
     /**
-     * Crea un nuevo proveedor con los datos proporcionados.
+     * Crea un proveedor en el tenant activo y devuelve el registro creado.
      * Crear proveedor
      */
-    async mobilePostProvidersCreate(requestParameters: MobilePostProvidersCreateRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PostProvidersCreateResponse> {
+    async mobilePostProvidersCreate(requestParameters: MobilePostProvidersCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Proveedor> {
         const response = await this.mobilePostProvidersCreateRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
     /**
-     * Actualiza los datos de un proveedor existente.
-     * Actualizar proveedor
+     * Actualiza los datos de un proveedor del tenant activo y devuelve el registro actualizado.
+     * Editar proveedor
      */
-    async mobilePutProvidersByIdUpdateRaw(requestParameters: MobilePutProvidersByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PutProvidersByIdUpdateResponse>> {
+    async mobilePutProvidersByIdRaw(requestParameters: MobilePutProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Proveedor>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
-                'Required parameter "id" was null or undefined when calling mobilePutProvidersByIdUpdate().'
+                'Required parameter "id" was null or undefined when calling mobilePutProvidersById().'
+            );
+        }
+
+        if (requestParameters['proveedorUpdateRequest'] == null) {
+            throw new runtime.RequiredError(
+                'proveedorUpdateRequest',
+                'Required parameter "proveedorUpdateRequest" was null or undefined when calling mobilePutProvidersById().'
             );
         }
 
@@ -364,18 +372,18 @@ export class ProvidersApi extends runtime.BaseAPI implements ProvidersApiInterfa
             method: 'PUT',
             headers: headerParameters,
             query: queryParameters,
-            body: PutProvidersByIdUpdateRequestToJSON(requestParameters['putProvidersByIdUpdateRequest']),
+            body: ProveedorUpdateRequestToJSON(requestParameters['proveedorUpdateRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => PutProvidersByIdUpdateResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProveedorFromJSON(jsonValue));
     }
 
     /**
-     * Actualiza los datos de un proveedor existente.
-     * Actualizar proveedor
+     * Actualiza los datos de un proveedor del tenant activo y devuelve el registro actualizado.
+     * Editar proveedor
      */
-    async mobilePutProvidersByIdUpdate(requestParameters: MobilePutProvidersByIdUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PutProvidersByIdUpdateResponse> {
-        const response = await this.mobilePutProvidersByIdUpdateRaw(requestParameters, initOverrides);
+    async mobilePutProvidersById(requestParameters: MobilePutProvidersByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Proveedor> {
+        const response = await this.mobilePutProvidersByIdRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

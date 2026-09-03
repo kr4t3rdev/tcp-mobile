@@ -14,73 +14,73 @@
 
 import { mapValues } from '../runtime';
 /**
- * Cuerpo de PUT /providers/{id}.
+ * 
  * @export
- * @interface PutProvidersByIdUpdateRequest
+ * @interface ProveedorUpdateRequest
  */
-export interface PutProvidersByIdUpdateRequest {
+export interface ProveedorUpdateRequest {
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     nombre?: string;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     contacto?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     direccion?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     telefono?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     cuentaCUP?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     cuentaUSD?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     logo?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutProvidersByIdUpdateRequest
+     * @memberof ProveedorUpdateRequest
      */
     contrato?: string | null;
 }
 
 /**
- * Check if a given object implements the PutProvidersByIdUpdateRequest interface.
+ * Check if a given object implements the ProveedorUpdateRequest interface.
  */
-export function instanceOfPutProvidersByIdUpdateRequest(value: object): value is PutProvidersByIdUpdateRequest {
+export function instanceOfProveedorUpdateRequest(value: object): value is ProveedorUpdateRequest {
     return true;
 }
 
-export function PutProvidersByIdUpdateRequestFromJSON(json: any): PutProvidersByIdUpdateRequest {
-    return PutProvidersByIdUpdateRequestFromJSONTyped(json, false);
+export function ProveedorUpdateRequestFromJSON(json: any): ProveedorUpdateRequest {
+    return ProveedorUpdateRequestFromJSONTyped(json, false);
 }
 
-export function PutProvidersByIdUpdateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): PutProvidersByIdUpdateRequest {
+export function ProveedorUpdateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): ProveedorUpdateRequest {
     if (json == null) {
         return json;
     }
@@ -97,11 +97,11 @@ export function PutProvidersByIdUpdateRequestFromJSONTyped(json: any, ignoreDisc
     };
 }
 
-export function PutProvidersByIdUpdateRequestToJSON(json: any): PutProvidersByIdUpdateRequest {
-    return PutProvidersByIdUpdateRequestToJSONTyped(json, false);
+export function ProveedorUpdateRequestToJSON(json: any): ProveedorUpdateRequest {
+    return ProveedorUpdateRequestToJSONTyped(json, false);
 }
 
-export function PutProvidersByIdUpdateRequestToJSONTyped(value?: PutProvidersByIdUpdateRequest | null, ignoreDiscriminator: boolean = false): any {
+export function ProveedorUpdateRequestToJSONTyped(value?: ProveedorUpdateRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -118,3 +118,4 @@ export function PutProvidersByIdUpdateRequestToJSONTyped(value?: PutProvidersByI
         'contrato': value['contrato'],
     };
 }
+

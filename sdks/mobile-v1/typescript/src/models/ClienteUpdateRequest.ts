@@ -14,67 +14,67 @@
 
 import { mapValues } from '../runtime';
 /**
- * Cuerpo de PUT /clients/{id}.
+ * 
  * @export
- * @interface PutClientsByIdUpdateRequest
+ * @interface ClienteUpdateRequest
  */
-export interface PutClientsByIdUpdateRequest {
+export interface ClienteUpdateRequest {
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     nombre?: string;
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     direccion?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     telefono?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     logoUrl?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     numeroCuentaCUP?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     numeroCuentaUSD?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PutClientsByIdUpdateRequest
+     * @memberof ClienteUpdateRequest
      */
     numeroContrato?: string | null;
 }
 
 /**
- * Check if a given object implements the PutClientsByIdUpdateRequest interface.
+ * Check if a given object implements the ClienteUpdateRequest interface.
  */
-export function instanceOfPutClientsByIdUpdateRequest(value: object): value is PutClientsByIdUpdateRequest {
+export function instanceOfClienteUpdateRequest(value: object): value is ClienteUpdateRequest {
     return true;
 }
 
-export function PutClientsByIdUpdateRequestFromJSON(json: any): PutClientsByIdUpdateRequest {
-    return PutClientsByIdUpdateRequestFromJSONTyped(json, false);
+export function ClienteUpdateRequestFromJSON(json: any): ClienteUpdateRequest {
+    return ClienteUpdateRequestFromJSONTyped(json, false);
 }
 
-export function PutClientsByIdUpdateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): PutClientsByIdUpdateRequest {
+export function ClienteUpdateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): ClienteUpdateRequest {
     if (json == null) {
         return json;
     }
@@ -90,11 +90,11 @@ export function PutClientsByIdUpdateRequestFromJSONTyped(json: any, ignoreDiscri
     };
 }
 
-export function PutClientsByIdUpdateRequestToJSON(json: any): PutClientsByIdUpdateRequest {
-    return PutClientsByIdUpdateRequestToJSONTyped(json, false);
+export function ClienteUpdateRequestToJSON(json: any): ClienteUpdateRequest {
+    return ClienteUpdateRequestToJSONTyped(json, false);
 }
 
-export function PutClientsByIdUpdateRequestToJSONTyped(value?: PutClientsByIdUpdateRequest | null, ignoreDiscriminator: boolean = false): any {
+export function ClienteUpdateRequestToJSONTyped(value?: ClienteUpdateRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -110,3 +110,4 @@ export function PutClientsByIdUpdateRequestToJSONTyped(value?: PutClientsByIdUpd
         'numeroContrato': value['numeroContrato'],
     };
 }
+

@@ -14,79 +14,106 @@
 
 import { mapValues } from '../runtime';
 /**
- * Cuerpo de POST /providers/create.
+ * 
  * @export
- * @interface PostProvidersCreateRequest
+ * @interface Proveedor
  */
-export interface PostProvidersCreateRequest {
+export interface Proveedor {
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
-    nombre?: string;
+    vendorId: string;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
+     */
+    nombre: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof Proveedor
      */
     contacto?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
     direccion?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
     telefono?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
     cuentaCUP?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
     cuentaUSD?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
     logo?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostProvidersCreateRequest
+     * @memberof Proveedor
      */
     contrato?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof Proveedor
+     */
+    vendorCode?: string | null;
+    /**
+     * 
+     * @type {Date}
+     * @memberof Proveedor
+     */
+    createdAt?: Date;
+    /**
+     * 
+     * @type {Date}
+     * @memberof Proveedor
+     */
+    updatedAt?: Date;
 }
 
 /**
- * Check if a given object implements the PostProvidersCreateRequest interface.
+ * Check if a given object implements the Proveedor interface.
  */
-export function instanceOfPostProvidersCreateRequest(value: object): value is PostProvidersCreateRequest {
+export function instanceOfProveedor(value: object): value is Proveedor {
+    if (!('vendorId' in value) || value['vendorId'] === undefined) return false;
+    if (!('nombre' in value) || value['nombre'] === undefined) return false;
     return true;
 }
 
-export function PostProvidersCreateRequestFromJSON(json: any): PostProvidersCreateRequest {
-    return PostProvidersCreateRequestFromJSONTyped(json, false);
+export function ProveedorFromJSON(json: any): Proveedor {
+    return ProveedorFromJSONTyped(json, false);
 }
 
-export function PostProvidersCreateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): PostProvidersCreateRequest {
+export function ProveedorFromJSONTyped(json: any, ignoreDiscriminator: boolean): Proveedor {
     if (json == null) {
         return json;
     }
     return {
         
-        'nombre': json['nombre'] == null ? undefined : json['nombre'],
+        'vendorId': json['vendorId'],
+        'nombre': json['nombre'],
         'contacto': json['contacto'] == null ? undefined : json['contacto'],
         'direccion': json['direccion'] == null ? undefined : json['direccion'],
         'telefono': json['telefono'] == null ? undefined : json['telefono'],
@@ -94,20 +121,24 @@ export function PostProvidersCreateRequestFromJSONTyped(json: any, ignoreDiscrim
         'cuentaUSD': json['cuentaUSD'] == null ? undefined : json['cuentaUSD'],
         'logo': json['logo'] == null ? undefined : json['logo'],
         'contrato': json['contrato'] == null ? undefined : json['contrato'],
+        'vendorCode': json['vendorCode'] == null ? undefined : json['vendorCode'],
+        'createdAt': json['createdAt'] == null ? undefined : (new Date(json['createdAt'])),
+        'updatedAt': json['updatedAt'] == null ? undefined : (new Date(json['updatedAt'])),
     };
 }
 
-export function PostProvidersCreateRequestToJSON(json: any): PostProvidersCreateRequest {
-    return PostProvidersCreateRequestToJSONTyped(json, false);
+export function ProveedorToJSON(json: any): Proveedor {
+    return ProveedorToJSONTyped(json, false);
 }
 
-export function PostProvidersCreateRequestToJSONTyped(value?: PostProvidersCreateRequest | null, ignoreDiscriminator: boolean = false): any {
+export function ProveedorToJSONTyped(value?: Proveedor | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
 
     return {
         
+        'vendorId': value['vendorId'],
         'nombre': value['nombre'],
         'contacto': value['contacto'],
         'direccion': value['direccion'],
@@ -116,5 +147,9 @@ export function PostProvidersCreateRequestToJSONTyped(value?: PostProvidersCreat
         'cuentaUSD': value['cuentaUSD'],
         'logo': value['logo'],
         'contrato': value['contrato'],
+        'vendorCode': value['vendorCode'],
+        'createdAt': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),
+        'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : value['updatedAt'].toISOString(),
     };
 }
+

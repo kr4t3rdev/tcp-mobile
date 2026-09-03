@@ -84,16 +84,16 @@ export interface AdminUserItem {
     createdAt?: Date;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminUserItem
      */
-    expiresAt?: string | null;
+    expiresAt?: Date | null;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminUserItem
      */
-    lockedUntil?: string | null;
+    lockedUntil?: Date | null;
     /**
      * 
      * @type {string}
@@ -180,8 +180,8 @@ export function AdminUserItemFromJSONTyped(json: any, ignoreDiscriminator: boole
         'onboardingType': json['onboardingType'] == null ? undefined : json['onboardingType'],
         'onboardingStatus': json['onboardingStatus'] == null ? undefined : json['onboardingStatus'],
         'createdAt': json['createdAt'] == null ? undefined : (new Date(json['createdAt'])),
-        'expiresAt': json['expiresAt'] == null ? undefined : json['expiresAt'],
-        'lockedUntil': json['lockedUntil'] == null ? undefined : json['lockedUntil'],
+        'expiresAt': json['expiresAt'] == null ? undefined : (new Date(json['expiresAt'])),
+        'lockedUntil': json['lockedUntil'] == null ? undefined : (new Date(json['lockedUntil'])),
         'avatar': json['avatar'] == null ? undefined : json['avatar'],
         'tenantRole': json['tenantRole'] == null ? undefined : json['tenantRole'],
         'tenantId': json['tenantId'] == null ? undefined : json['tenantId'],
@@ -213,8 +213,8 @@ export function AdminUserItemToJSONTyped(value?: AdminUserItem | null, ignoreDis
         'onboardingType': value['onboardingType'],
         'onboardingStatus': value['onboardingStatus'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),
-        'expiresAt': value['expiresAt'],
-        'lockedUntil': value['lockedUntil'],
+        'expiresAt': value['expiresAt'] == null ? value['expiresAt'] : value['expiresAt'].toISOString(),
+        'lockedUntil': value['lockedUntil'] == null ? value['lockedUntil'] : value['lockedUntil'].toISOString(),
         'avatar': value['avatar'],
         'tenantRole': value['tenantRole'],
         'tenantId': value['tenantId'],

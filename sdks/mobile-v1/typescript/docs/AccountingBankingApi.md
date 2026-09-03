@@ -241,6 +241,7 @@ example().catch(console.error);
 | **200** | Operación completada |  -  |
 | **401** | No autenticado |  -  |
 | **403** | No autorizado |  -  |
+| **404** | Cuenta bancaria no encontrada |  -  |
 | **500** | Error interno |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -554,8 +555,8 @@ example().catch(console.error);
 |-------------|-------------|------------------|
 | **200** | Documento PDF |  -  |
 | **401** | No autenticado |  -  |
-| **404** | Transferencia bancaria no encontrada |  -  |
 | **500** | Error interno |  -  |
+| **404** | Transferencia bancaria no encontrada |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

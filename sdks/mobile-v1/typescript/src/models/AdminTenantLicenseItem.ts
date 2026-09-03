@@ -53,16 +53,16 @@ export interface AdminTenantLicenseItem {
     activa?: boolean;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminTenantLicenseItem
      */
-    inicio?: string | null;
+    inicio?: Date | null;
     /**
      * 
-     * @type {string}
+     * @type {Date}
      * @memberof AdminTenantLicenseItem
      */
-    expiracion?: string | null;
+    expiracion?: Date | null;
     /**
      * 
      * @type {boolean}
@@ -111,8 +111,8 @@ export function AdminTenantLicenseItemFromJSONTyped(json: any, ignoreDiscriminat
         'tenantId': json['tenantId'] == null ? undefined : json['tenantId'],
         'planId': json['planId'] == null ? undefined : json['planId'],
         'activa': json['activa'] == null ? undefined : json['activa'],
-        'inicio': json['inicio'] == null ? undefined : json['inicio'],
-        'expiracion': json['expiracion'] == null ? undefined : json['expiracion'],
+        'inicio': json['inicio'] == null ? undefined : (new Date(json['inicio'])),
+        'expiracion': json['expiracion'] == null ? undefined : (new Date(json['expiracion'])),
         'isDemo': json['isDemo'] == null ? undefined : json['isDemo'],
         'isAdminTest': json['isAdminTest'] == null ? undefined : json['isAdminTest'],
         'createdAt': json['createdAt'] == null ? undefined : (new Date(json['createdAt'])),
@@ -135,8 +135,8 @@ export function AdminTenantLicenseItemToJSONTyped(value?: AdminTenantLicenseItem
         'tenantId': value['tenantId'],
         'planId': value['planId'],
         'activa': value['activa'],
-        'inicio': value['inicio'],
-        'expiracion': value['expiracion'],
+        'inicio': value['inicio'] == null ? value['inicio'] : value['inicio'].toISOString(),
+        'expiracion': value['expiracion'] == null ? value['expiracion'] : value['expiracion'].toISOString(),
         'isDemo': value['isDemo'],
         'isAdminTest': value['isAdminTest'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),

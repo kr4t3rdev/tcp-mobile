@@ -14,73 +14,74 @@
 
 import { mapValues } from '../runtime';
 /**
- * Cuerpo de POST /clients/create.
+ * 
  * @export
- * @interface PostClientsCreateRequest
+ * @interface ClienteCreateRequest
  */
-export interface PostClientsCreateRequest {
+export interface ClienteCreateRequest {
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
-    nombre?: string;
+    nombre: string;
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
     direccion?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
     telefono?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
     logoUrl?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
     numeroCuentaCUP?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
     numeroCuentaUSD?: string | null;
     /**
      * 
      * @type {string}
-     * @memberof PostClientsCreateRequest
+     * @memberof ClienteCreateRequest
      */
     numeroContrato?: string | null;
 }
 
 /**
- * Check if a given object implements the PostClientsCreateRequest interface.
+ * Check if a given object implements the ClienteCreateRequest interface.
  */
-export function instanceOfPostClientsCreateRequest(value: object): value is PostClientsCreateRequest {
+export function instanceOfClienteCreateRequest(value: object): value is ClienteCreateRequest {
+    if (!('nombre' in value) || value['nombre'] === undefined) return false;
     return true;
 }
 
-export function PostClientsCreateRequestFromJSON(json: any): PostClientsCreateRequest {
-    return PostClientsCreateRequestFromJSONTyped(json, false);
+export function ClienteCreateRequestFromJSON(json: any): ClienteCreateRequest {
+    return ClienteCreateRequestFromJSONTyped(json, false);
 }
 
-export function PostClientsCreateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): PostClientsCreateRequest {
+export function ClienteCreateRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean): ClienteCreateRequest {
     if (json == null) {
         return json;
     }
     return {
         
-        'nombre': json['nombre'] == null ? undefined : json['nombre'],
+        'nombre': json['nombre'],
         'direccion': json['direccion'] == null ? undefined : json['direccion'],
         'telefono': json['telefono'] == null ? undefined : json['telefono'],
         'logoUrl': json['logoUrl'] == null ? undefined : json['logoUrl'],
@@ -90,11 +91,11 @@ export function PostClientsCreateRequestFromJSONTyped(json: any, ignoreDiscrimin
     };
 }
 
-export function PostClientsCreateRequestToJSON(json: any): PostClientsCreateRequest {
-    return PostClientsCreateRequestToJSONTyped(json, false);
+export function ClienteCreateRequestToJSON(json: any): ClienteCreateRequest {
+    return ClienteCreateRequestToJSONTyped(json, false);
 }
 
-export function PostClientsCreateRequestToJSONTyped(value?: PostClientsCreateRequest | null, ignoreDiscriminator: boolean = false): any {
+export function ClienteCreateRequestToJSONTyped(value?: ClienteCreateRequest | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -110,3 +111,4 @@ export function PostClientsCreateRequestToJSONTyped(value?: PostClientsCreateReq
         'numeroContrato': value['numeroContrato'],
     };
 }
+
