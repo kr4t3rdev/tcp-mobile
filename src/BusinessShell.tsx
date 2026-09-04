@@ -35,6 +35,7 @@ import { AccionesSurface } from './AccionesSurface';
 import { AccountingShell } from './AccountingShell';
 import { ConfiguracionSurface } from './ConfiguracionSurface';
 import { ProductsSurface } from './ProductsSurface';
+import type { PosApiClient } from './pos-api';
 import { BulkStockSurface } from './BulkStockSurface';
 import { ClientesSurface } from './ClientesSurface';
 import { ProveedoresSurface } from './ProveedoresSurface';
@@ -96,6 +97,7 @@ interface BusinessShellProps {
   referralsApi: ReferidosApiClient;
   licensesApi: LicenciasApiClient;
   plansApi: PlanesApiClient;
+  posApi: PosApiClient;
   dashboardApi: DashboardApiClient;
   user: AuthenticatedUser;
   onLogout: () => void;
@@ -125,6 +127,7 @@ export function BusinessShell({
   gastosApi,
   conceptosGastoApi,
   produccionApi,
+  posApi,
   companyApi,
   usersApi,
   referralsApi,
@@ -163,7 +166,7 @@ export function BusinessShell({
       case 'categories': return <CategoriesSurface api={categoriesApi} />;
       case 'units': return <UnitsSurface api={unitsApi} />;
       case 'warehouses': return <AlmacenesSurface api={warehousesApi} />;
-      case 'pos': return <PosSurface />;
+      case 'pos': return <PosSurface api={posApi} />;
       case 'priceList': return <PriceListSurface />;
       case 'providers': return <ProveedoresSurface api={providersApi} />;
       case 'bulkStock': return <BulkStockSurface api={productsApi} />;

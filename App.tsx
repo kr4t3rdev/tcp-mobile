@@ -29,6 +29,7 @@ import { createNominaApiClient } from './src/payroll-api';
 import { createGastosApiClient } from './src/expenses-api';
 import { createConceptosGastoApiClient } from './src/expense-concepts-api';
 import { createProduccionApiClient } from './src/production-api';
+import { createPosApiClient } from './src/pos-api';
 import { createCompanyApiClient } from './src/company-api';
 import { createGeneratedUsersApi } from './src/users-api';
 import { createReferidosApiClient } from './src/referrals-api';
@@ -130,6 +131,7 @@ function AppRoot(): JSX.Element {
   const gastosApi = useMemo(() => manager && apiBaseUrl ? createGastosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const conceptosGastoApi = useMemo(() => manager && apiBaseUrl ? createConceptosGastoApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
   const produccionApi = useMemo(() => manager && apiBaseUrl ? createProduccionApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
+  const posApi = useMemo(() => manager && apiBaseUrl ? createPosApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const companyApi = useMemo(() => manager && apiBaseUrl ? createCompanyApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const usersApi = useMemo(() => manager && apiBaseUrl ? createGeneratedUsersApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const referralsApi = useMemo(() => manager && apiBaseUrl ? createReferidosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
@@ -165,7 +167,7 @@ function AppRoot(): JSX.Element {
   if (status === 'error') return <StatusScreen message="Configura EXPO_PUBLIC_API_BASE_URL para iniciar la aplicación." />;
   if (status === 'signed-in' && currentUser && businessApi && salesApi && productsApi && clientsApi && providersApi && warehousesApi && adminApi && accountingClients
     && categoriesApi && unitsApi && transfersApi && mermasApi && comprasApi && facturasApi && ofertasApi && serviciosApi && contratosApi
-    && empleadosApi && asistenciaApi && vacacionesApi && nominaApi && gastosApi && conceptosGastoApi && produccionApi
+    && empleadosApi && asistenciaApi && vacacionesApi && nominaApi && gastosApi && conceptosGastoApi && produccionApi && posApi
     && companyApi && usersApi && referralsApi && licensesApi && plansApi && dashboardApi) {
     const isAdmin = currentUser.role === 'admin' && !currentUser.tenantId;
     if (isAdmin) return <AdminPanel api={adminApi} onLogout={() => void handleLogout()} />;
@@ -193,6 +195,7 @@ function AppRoot(): JSX.Element {
         gastosApi={gastosApi}
         conceptosGastoApi={conceptosGastoApi}
         produccionApi={produccionApi}
+        posApi={posApi}
         accountingClients={accountingClients}
         companyApi={companyApi}
         usersApi={usersApi}
