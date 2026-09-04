@@ -123,6 +123,7 @@ const accountingClients: AccountingClients = {
   reconciliation: stub<AccountingClients['reconciliation']>(),
   receivablesPayables: stub<AccountingClients['receivablesPayables']>(),
   cashFinancing: stub<AccountingClients['cashFinancing']>(),
+  reports: stub<AccountingClients['reports']>(),
   advances: stub<AccountingClients['advances']>(),
   capital: stub<AccountingClients['capital']>(),
   exchange: stub<AccountingClients['exchange']>(),

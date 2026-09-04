@@ -15,6 +15,7 @@ describe('createAccountingClients', () => {
       'exchange',
       'paymentTypes',
       'logs',
+      'reports',
     ]);
   });
 });

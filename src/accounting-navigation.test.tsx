@@ -49,8 +49,9 @@ describe('AccountingShell', () => {
     expect(getByText('Cuentas por cobrar y pagar')).toBeOnTheScreen();
     expect(getByText('Préstamos y deudas')).toBeOnTheScreen();
     expect(getByText('Anticipos')).toBeOnTheScreen();
+    expect(getByText('Reportes')).toBeOnTheScreen();
     expect(getByText('Configuración')).toBeOnTheScreen();
-    expect(getAllByRole('button')).toHaveLength(6);
+    expect(getAllByRole('button')).toHaveLength(7);
   });
 
   it('reports the selected accounting module to the navigation owner', () => {

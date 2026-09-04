@@ -18,6 +18,8 @@ import type { ExchangeApiClient } from './exchange-api';
 import type { PaymentTypesApiClient } from './payment-types-api';
 import type { CapitalApiClient } from './capital-api';
 import type { AccountingLogsApiClient } from './accounting-logs-api';
+import type { AccountingReportsApiClient } from './accounting-reports-api';
+import { AccountingReportsSurface } from './AccountingReportsSurface';
 import { useAppearance } from './theme';
 
 export type AccountingModule =
@@ -26,6 +28,7 @@ export type AccountingModule =
   | 'receivables-payables'
   | 'loans-debts'
   | 'advances'
+  | 'reports'
   | 'configuration';
 
 interface AccountingModuleDefinition {
@@ -50,6 +53,7 @@ const ACCOUNTING_MODULES: AccountingModuleDefinition[] = [
   { id: 'receivables-payables', label: 'Cuentas por cobrar y pagar', symbol: 'person.2.fill' },
   { id: 'loans-debts', label: 'Préstamos y deudas', symbol: 'creditcard.fill' },
   { id: 'advances', label: 'Anticipos', symbol: 'arrow.down.circle.fill' },
+  { id: 'reports', label: 'Reportes', symbol: 'arrow.down.circle.fill' },
   { id: 'configuration', label: 'Configuración', symbol: 'slider.horizontal.3' },
 ];
 
@@ -60,6 +64,7 @@ interface AccountingShellProps {
   receivablesPayablesApi?: ReceivablesPayablesApiClient;
   cashFinancingApi?: CashFinancingApiClient;
   advancesApi?: AccountingAdvancesApiClient;
+  reportsApi?: AccountingReportsApiClient;
   exchangeApi?: ExchangeApiClient;
   paymentTypesApi?: PaymentTypesApiClient;
   capitalApi?: CapitalApiClient;
@@ -78,6 +83,7 @@ export function AccountingShell({
   receivablesPayablesApi,
   cashFinancingApi,
   advancesApi,
+  reportsApi,
   exchangeApi,
   paymentTypesApi,
   capitalApi,
@@ -100,6 +106,9 @@ export function AccountingShell({
   }
   if (selectedModule === 'advances' && advancesApi) {
     return <AdvancesSurface api={anticiposFromAccountingClient(advancesApi)} onBack={() => setSelectedModule(null)} />;
+  }
+  if (selectedModule === 'reports' && reportsApi) {
+    return <AccountingReportsSurface api={reportsApi} onBack={() => setSelectedModule(null)} />;
   }
   if (selectedModule === 'configuration' && exchangeApi && paymentTypesApi && capitalApi && logsApi) {
     return (

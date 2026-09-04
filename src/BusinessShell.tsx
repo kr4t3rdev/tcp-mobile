@@ -228,6 +228,7 @@ export function BusinessShell({
       paymentTypesApi={accountingClients.paymentTypes}
       capitalApi={accountingClients.capital}
       logsApi={accountingClients.logs}
+      reportsApi={accountingClients.reports}
     />
   );
 

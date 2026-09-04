@@ -28,6 +28,10 @@ import {
   createGeneratedReconciliationApi,
   type ReconciliationApiClient,
 } from './reconciliation-api';
+import {
+  createAccountingReportsApi,
+  type AccountingReportsApiClient,
+} from './accounting-reports-api';
 
 export interface AccountingClients {
   banking: AccountingApiClient;
@@ -39,6 +43,7 @@ export interface AccountingClients {
   exchange: ExchangeApiClient;
   paymentTypes: PaymentTypesApiClient;
   logs: AccountingLogsApiClient;
+  reports: AccountingReportsApiClient;
 }
 
 /**
@@ -88,5 +93,6 @@ export function createAccountingClients(
       onUnauthorized,
     ),
     logs: createGeneratedAccountingLogsApi(baseUrl, getAccessToken, undefined, onUnauthorized),
+    reports: createAccountingReportsApi({ baseUrl, getAccessToken, onUnauthorized }),
   };
 }
