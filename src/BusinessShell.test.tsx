@@ -27,6 +27,8 @@ import type { ConceptosGastoApiClient } from './expense-concepts-api';
 import type { ProduccionApiClient } from './production-api';
 import type { PlanesApiClient } from './plans-api';
 import type { DashboardApiClient } from './dashboard-api';
+import type { PosApiClient } from './pos-api';
+import type { ReparacionesApiClient } from './reparaciones-api';
 import type { MiEmpresaApiClient } from './company-api';
 import type { UsuariosApiClient } from './users-api';
 import type { ReferidosApiClient } from './referrals-api';
@@ -160,6 +162,8 @@ function renderShell() {
       licensesApi={stub<LicenciasApiClient>()}
       plansApi={stub<PlanesApiClient>()}
       dashboardApi={stub<DashboardApiClient>()}
+      posApi={stub<PosApiClient>()}
+      reparacionesApi={stub<ReparacionesApiClient>()}
       user={user}
       onLogout={vi.fn()}
     />,

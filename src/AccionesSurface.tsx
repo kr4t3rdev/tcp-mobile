@@ -20,6 +20,7 @@ interface AccionesSurfaceProps {
   onSelectEmployees?: () => void;
   onSelectExpenses?: () => void;
   onSelectProduction?: () => void;
+  onSelectReparaciones?: () => void;
 }
 
 const ACCIONES_MODULES = [
@@ -35,6 +36,7 @@ const ACCIONES_MODULES = [
   { id: 'employees', title: 'Empleados', description: 'Gestión de personal', icon: '👥', onSelect: 'onSelectEmployees' as const },
   { id: 'expenses', title: 'Gastos DE', description: 'Control de gastos', icon: '🧾', onSelect: 'onSelectExpenses' as const },
   { id: 'production', title: 'Producción', description: 'Control de producción', icon: '🏭', onSelect: 'onSelectProduction' as const },
+  { id: 'reparaciones', title: 'Reparaciones', description: 'Órdenes de reparación', icon: '🛠️', onSelect: 'onSelectReparaciones' as const },
 ];
 
 export function AccionesSurface({
@@ -50,6 +52,7 @@ export function AccionesSurface({
   onSelectEmployees,
   onSelectExpenses,
   onSelectProduction,
+  onSelectReparaciones,
 }: AccionesSurfaceProps): JSX.Element {
   const { theme } = useAppearance();
 
@@ -66,6 +69,7 @@ export function AccionesSurface({
     onSelectEmployees,
     onSelectExpenses,
     onSelectProduction,
+    onSelectReparaciones,
   };
 
   return (

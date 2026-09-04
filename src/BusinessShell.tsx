@@ -36,6 +36,7 @@ import { AccountingShell } from './AccountingShell';
 import { ConfiguracionSurface } from './ConfiguracionSurface';
 import { ProductsSurface } from './ProductsSurface';
 import type { PosApiClient } from './pos-api';
+import type { ReparacionesApiClient } from './reparaciones-api';
 import { BulkStockSurface } from './BulkStockSurface';
 import { ClientesSurface } from './ClientesSurface';
 import { ProveedoresSurface } from './ProveedoresSurface';
@@ -59,6 +60,7 @@ import { PayrollSurface } from './PayrollSurface';
 import { ExpensesSurface } from './ExpensesSurface';
 import { ExpenseConceptsSurface } from './ExpenseConceptsSurface';
 import { ProductionSurface } from './ProductionSurface';
+import { ReparacionesSurface } from './ReparacionesSurface';
 import { MiEmpresaSurface } from './MiEmpresaSurface';
 import { UsuariosSurface } from './UsuariosSurface';
 import { ReferidosSurface } from './ReferidosSurface';
@@ -98,6 +100,7 @@ interface BusinessShellProps {
   licensesApi: LicenciasApiClient;
   plansApi: PlanesApiClient;
   posApi: PosApiClient;
+  reparacionesApi: ReparacionesApiClient;
   dashboardApi: DashboardApiClient;
   user: AuthenticatedUser;
   onLogout: () => void;
@@ -128,6 +131,7 @@ export function BusinessShell({
   conceptosGastoApi,
   produccionApi,
   posApi,
+  reparacionesApi,
   companyApi,
   usersApi,
   referralsApi,
@@ -198,6 +202,7 @@ export function BusinessShell({
       case 'expenses': return <ExpensesSurface api={gastosApi} onSelectConcepts={() => setAccionesScreen('expense-concepts')} />;
       case 'expense-concepts': return <ExpenseConceptsSurface api={conceptosGastoApi} />;
       case 'production': return <ProductionSurface api={produccionApi} />;
+      case 'reparaciones': return <ReparacionesSurface api={reparacionesApi} />;
       default: return (
         <AccionesSurface clientsApi={clientsApi} transfersApi={transfersApi}
           onSelectClients={() => setAccionesScreen('clients')} onSelectTransfers={() => setAccionesScreen('transfers')}
@@ -205,7 +210,8 @@ export function BusinessShell({
           onSelectInvoicing={() => setAccionesScreen('invoicing')} onSelectOffers={() => setAccionesScreen('offers')}
           onSelectServices={() => setAccionesScreen('services')} onSelectContracts={() => setAccionesScreen('contracts')}
           onSelectSales={() => setAccionesScreen('sales')} onSelectEmployees={() => setAccionesScreen('employees')}
-          onSelectExpenses={() => setAccionesScreen('expenses')} onSelectProduction={() => setAccionesScreen('production')} />
+          onSelectExpenses={() => setAccionesScreen('expenses')} onSelectProduction={() => setAccionesScreen('production')}
+          onSelectReparaciones={() => setAccionesScreen('reparaciones')} />
       );
     }
   };
