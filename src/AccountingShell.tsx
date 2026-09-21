@@ -140,6 +140,7 @@ export function AccountingShell({
                 if (module.id === 'receivables-payables' && receivablesPayablesApi) setSelectedModule(module.id);
                 if (module.id === 'loans-debts' && cashFinancingApi) setSelectedModule(module.id);
                 if (module.id === 'advances' && advancesApi) setSelectedModule(module.id);
+                if (module.id === 'reports' && reportsApi) setSelectedModule(module.id);
                 if (
                   module.id === 'configuration' &&
                   exchangeApi &&

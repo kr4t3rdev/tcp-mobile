@@ -6,6 +6,7 @@ import type { AccountingLogsApiClient } from './accounting-logs-api';
 import type { CapitalApiClient } from './capital-api';
 import type { ExchangeApiClient } from './exchange-api';
 import type { PaymentTypesApiClient } from './payment-types-api';
+import type { AccountingReportsApiClient } from './accounting-reports-api';
 
 const exchangeApi: ExchangeApiClient = {
   listCurrencies: vi.fn().mockResolvedValue({ items: [{ codigo: 'USD' }] }),
@@ -27,6 +28,15 @@ const logsApi: AccountingLogsApiClient = {
   }),
 };
 
+const reportsApi: AccountingReportsApiClient = {
+  summary: vi.fn().mockResolvedValue({ totales: { total: 1200 } }),
+  movements: vi.fn().mockResolvedValue({ items: [], count: 0 }),
+  exchange: vi.fn(),
+  overdueInvoices: vi.fn(),
+  exchangeImpact: vi.fn(),
+  transfers: vi.fn(),
+};
+
 describe('AccountingShell', () => {
   it('opens Configuración with the existing accounting reads', async () => {
     const { getByRole, findByText } = renderWithAppearance(
@@ -43,5 +53,21 @@ describe('AccountingShell', () => {
 
     expect(await findByText('Configuración contable')).toBeOnTheScreen();
     expect(await findByText('Monedas: 1')).toBeOnTheScreen();
+  });
+
+  it('opens Reportes when the reports API is available and preserves the module callback', async () => {
+    const onSelectModule = vi.fn();
+    const { getByRole, findByText } = renderWithAppearance(
+      <AccountingShell onSelectModule={onSelectModule} reportsApi={reportsApi} />,
+    );
+
+    fireEvent.press(getByRole('button', { name: 'Reportes' }));
+
+    expect(onSelectModule).toHaveBeenCalledWith('reports');
+    expect(await findByText('Reportes contables')).toBeOnTheScreen();
+
+    fireEvent.press(getByRole('button', { name: 'Volver' }));
+
+    expect(await findByText('Contabilidad')).toBeOnTheScreen();
   });
 });
