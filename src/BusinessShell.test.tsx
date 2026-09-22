@@ -265,6 +265,16 @@ describe('BusinessShell', () => {
     expect(getByText('Stock Masivo')).toBeOnTheScreen();
   });
 
+  it('opens the read-only price catalog from Gestión', async () => {
+    const { getByText } = renderShell();
+
+    fireEvent.press(getByText('Gestión'));
+    fireEvent.press(getByText('Listas de Precios'));
+
+    expect(await waitFor(() => getByText('Listado de Precios'))).toBeOnTheScreen();
+    expect(productsApi.list).toHaveBeenCalled();
+  });
+
   it('shows action sub-modules when Acciones is selected', () => {
     const { getByRole, getByText } = renderShell();
 

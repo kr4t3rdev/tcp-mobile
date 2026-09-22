@@ -171,7 +171,7 @@ export function BusinessShell({
       case 'units': return <UnitsSurface api={unitsApi} />;
       case 'warehouses': return <AlmacenesSurface api={warehousesApi} />;
       case 'pos': return <PosSurface api={posApi} />;
-      case 'priceList': return <PriceListSurface />;
+      case 'priceList': return <PriceListSurface api={productsApi} />;
       case 'providers': return <ProveedoresSurface api={providersApi} />;
       case 'bulkStock': return <BulkStockSurface api={productsApi} />;
       default: return (

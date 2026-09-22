@@ -70,4 +70,17 @@ describe('AccountingShell', () => {
 
     expect(await findByText('Contabilidad')).toBeOnTheScreen();
   });
+
+  it('keeps the accounting module list when Reportes has no API', () => {
+    const onSelectModule = vi.fn();
+    const { getByRole, getByText, queryByText } = renderWithAppearance(
+      <AccountingShell onSelectModule={onSelectModule} />,
+    );
+
+    fireEvent.press(getByRole('button', { name: 'Reportes' }));
+
+    expect(onSelectModule).toHaveBeenCalledWith('reports');
+    expect(getByText('Contabilidad')).toBeOnTheScreen();
+    expect(queryByText('Reportes contables')).not.toBeOnTheScreen();
+  });
 });
