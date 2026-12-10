@@ -6,3 +6,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Codegraph local index
+.codegraph/
