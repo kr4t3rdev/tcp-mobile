@@ -74,8 +74,16 @@ function Image(props: Record<string, unknown>): JSX.Element {
   return createElement('View', props);
 }
 
-function FlatList<T>(props: { data: T[]; renderItem: (info: { item: T; index: number }) => ReactNode } & Record<string, unknown>): JSX.Element {
-  const children = props.data.map((item, index) => createElement('View', { key: String(index) }, props.renderItem({ item, index })));
+type FlatListProps<T> = {
+  data: T[];
+  renderItem: (info: { item: T; index: number }) => ReactNode;
+  ListHeaderComponent?: ReactNode;
+} & Record<string, unknown>;
+
+function FlatList<T>(props: FlatListProps<T>): JSX.Element {
+  const rows = props.data.map((item, index) => createElement('View', { key: String(index) }, props.renderItem({ item, index })));
+  const header = props.ListHeaderComponent;
+  const children = header === undefined ? rows : [header, ...rows];
   return createElement('View', props, ...children);
 }
 
