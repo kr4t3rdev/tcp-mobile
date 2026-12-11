@@ -13,7 +13,9 @@
   pantalla mostró el error y el botón; al restaurar el servidor el reintento
   descargó `snapshot` y `changes` con 200. Ver `evidence.md` §4.
 - [x] Encabezado dentro de FlatList y mock Expo; RED, pruebas dirigidas,
-  typecheck y suite locales. Scroll en dispositivo pendiente; ver `evidence.md`.
+  typecheck y suite locales. RED→GREEN formal del mock el 2026-12-11 y CI del
+  PR #1 en verde (run `48709255819`); ver `evidence.md` §10. Scroll en
+  dispositivo pendiente.
 - [x] Aceptación en iPhone: `.complete`, login sintético, Reintentar, catálogo
   cacheado en frío, pull-to-refresh offline y VoiceOver/scroll verificados
   (RED/GREEN + suite 188/0/1 y confirmación física). Quedan XCUITest y Dynamic
@@ -63,6 +65,12 @@ Estados: `[ ]` pendiente, `[~]` en curso, `[x]` hecho y probado localmente,
   - [x] Verificación efectiva de `.complete` en iPhone físico: test dirigido
     aprobado; el simulador devuelve metadata ausente incluso para un archivo de
     control creado con `FileManager.setAttributes`.
+  - [ ] Verificación física de `.complete` en la **caché de respuestas**
+    (`OfflineResponseCacheTests/testSavedResponseUsesCompleteFileProtection`):
+    la del catálogo ya pasó 1/1 (§6), esta no se había ejecutado en el
+    dispositivo. El 2026-12-11 el iPhone estaba *paired* pero *unavailable*;
+    la implementación ya aplica `.complete`
+    (`OfflineResponseCache.swift:134,152,158`). Ver `evidence.md` §10.
   - [x] Normalización de slash final comprobada.
   - [x] Suite completa: **161 tests, 0 failures, 1 skip** por metadata de
     protección no expuesta en Simulator; `.xcresult` en

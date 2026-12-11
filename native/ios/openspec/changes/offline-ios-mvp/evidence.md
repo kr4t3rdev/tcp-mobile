@@ -705,3 +705,52 @@ xcodebuild build-for-testing -project FinanceMDM.xcodeproj -scheme FinanceMDM \
   backup tras el reemplazo).
 - Suite completa: **226 tests, 0 fallos, 2 omitidas** (`TEST SUCCEEDED`).
 - `git diff --cached --check` sin avisos.
+
+### 10. Corrección del CI del PR con TDD (2026-12-11)
+
+- **Contexto:** el PR #1 (`integration/ios-native` → `main`) falló en `verify`
+  (run `48680030786`) con 5 pruebas: 1 en `src/BusinessShell.test.tsx` y 4 en
+  `src/PriceListSurface.test.tsx` (491 aprobadas, 5 fallidas, 4 omitidas). La
+  base (run `35740085476`) fallaba igual: no era una regresión de iOS.
+- **Causa:** `src/components/CatalogListSurface.tsx:116` pasa un **elemento
+  React** a `ListHeaderComponent`; el mock de `FlatList` en
+  `test/mocks/react-native.ts` solo renderizaba las filas, de modo que el
+  encabezado (título, buscador, estado vacío/error/carga) no existía en el
+  árbol de pruebas.
+- **RED** (worktree temporal `/Volumes/Server/Proyectos/tcp-mobile-worktrees/ci-flatlist-red`
+  sobre `d7fb003`, con el mock sin corregir):
+  `npx vitest run src/test-harness.test.tsx src/BusinessShell.test.tsx src/PriceListSurface.test.tsx`
+  → **7 fallos de aserción** (los 5 del CI + 2 de la regresión nueva), todos por
+  encabezado ausente (`Unable to find an element with text: Encabezado` /
+  `Listado de Precios`). Log: `/private/var/…/T/opencode/red-flatlist.log`.
+- **GREEN:** `FlatListProps<T>` con `ListHeaderComponent?: ReactNode`; el
+  encabezado se renderiza como primer hijo, antes de las filas y también con
+  `data` vacía; sin encabezado, `children` es exactamente el array de filas
+  anterior. Las tres suites quedan verdes (26/26). Log: `green-flatlist.log`.
+- **Regresión añadida** (`src/test-harness.test.tsx`): encabezado visible con
+  lista vacía; encabezado exactamente una vez y antes de la primera fila (orden
+  comprobado con `getAllByText`, sin snapshots); sin encabezado las filas siguen
+  viéndose.
+- **Validación local como CI** (Node 20.20.2 + pnpm 10.22.0):
+  `pnpm install --frozen-lockfile` sin cambios de lockfile ni dependencias;
+  `npx tsc --noEmit` exit 0; `npx vitest run src` → **499 aprobadas, 0 fallidas,
+  4 omitidas** (los 4 skips son de `src/e2e/smoke.test.ts`, preexistentes);
+  `git diff --check` y `git diff --cached --check` limpios.
+- **CI de GitHub:** commit `4b69f9b` "test(expo): render FlatList headers in the
+  React Native mock" (2 archivos, +49/−3); run `48709255819` → `verify`
+  **success** en 48 s. PR #1 en estado `MERGEABLE` / `CLEAN`.
+- **Swift en macOS (por separado):** `xcodegen generate` (2.46.0), esquema
+  `FinanceMDM`, destino `iPhone 18 Pro` / iOS 27.2 (`E0AD0135-…`); Xcode 27.2
+  (27B52); `xcodebuild test` → **226 tests, 0 fallos, 2 omitidas**
+  (`TEST SUCCEEDED`); `.xcresult` en
+  `/private/var/…/T/opencode/FinanceMDM-20261210-2215.xcresult` (fuera del repo).
+  Las 2 omisiones son las pruebas de file protection, que el simulador no puede
+  acreditar.
+- **Pendiente físico:** `OfflineResponseCacheTests/testSavedResponseUsesCompleteFileProtection`
+  nunca se ejecutó en el iPhone (la del catálogo sí, §6). El intento del
+  2026-12-11 falló porque el dispositivo `00008140-000640C20A06801C` está
+  *paired* pero *unavailable* (fallo de túnel; última conexión 10-dic 00:17).
+  La implementación ya aplica `.protectionKey = .complete`
+  (`OfflineResponseCache.swift:134,152,158`), así que solo falta la ejecución
+  en el dispositivo:
+  `xcodebuild test -project FinanceMDM.xcodeproj -scheme FinanceMDM -destination 'id=00008140-000640C20A06801C' -only-testing:FinanceMDMTests/OfflineResponseCacheTests/testSavedResponseUsesCompleteFileProtection`
