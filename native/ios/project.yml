@@ -29,6 +29,7 @@ targets:
     scheme:
       testTargets:
         - FinanceMDMTests
+        - FinanceMDMUITests
 
   FinanceMDMTests:
     type: bundle.unit-test
@@ -47,6 +48,22 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FinanceMDM.app/FinanceMDM"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
+  FinanceMDMUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/FinanceMDMUITests
+    dependencies:
+      - target: FinanceMDM
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kr4t3r.financemdm.uitests
+        PRODUCT_NAME: FinanceMDMUITests
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: FinanceMDM
+
 schemes:
   FinanceMDM:
     build:
@@ -59,3 +76,4 @@ schemes:
       config: Debug
       targets:
         - FinanceMDMTests
+        - FinanceMDMUITests

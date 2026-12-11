@@ -29,6 +29,7 @@ struct LoginView: View {
                     keyboardType: .emailAddress,
                     textContentType: .username,
                     submitLabel: .next,
+                    accessibilityIdentifier: "login.emailField",
                     onSubmit: { focusedField = .password }
                 )
                 .focused($focusedField, equals: .email)
@@ -40,6 +41,7 @@ struct LoginView: View {
                     isSecure: true,
                     textContentType: .password,
                     submitLabel: .go,
+                    accessibilityIdentifier: "login.passwordField",
                     onSubmit: submit
                 )
                 .focused($focusedField, equals: .password)
@@ -54,6 +56,7 @@ struct LoginView: View {
                     isEnabled: canSubmit,
                     action: submit
                 )
+                .accessibilityIdentifier("login.submitButton")
 
                 HStack {
                     Text("¿No tienes cuenta?")
@@ -61,6 +64,7 @@ struct LoginView: View {
                     NavigationLink("Regístrate") {
                         RegisterView()
                     }
+                    .accessibilityIdentifier("login.registerLink")
                     .fontWeight(.semibold)
                 }
                 .font(.footnote)

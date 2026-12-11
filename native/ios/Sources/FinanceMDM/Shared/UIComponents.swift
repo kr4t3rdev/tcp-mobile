@@ -51,6 +51,8 @@ struct FormField: View {
     var textContentType: UITextContentType? = nil
     var autocapitalization: TextInputAutocapitalization = .never
     var submitLabel: SubmitLabel = .next
+    /// Identificador estable para pruebas de UI; se aplica al campo real.
+    var accessibilityIdentifier: String? = nil
     var onSubmit: () -> Void = {}
     var hint: String? = nil
     @State private var showPassword = false
@@ -75,6 +77,7 @@ struct FormField: View {
                 .autocorrectionDisabled()
                 .submitLabel(submitLabel)
                 .onSubmit(onSubmit)
+                .modifier(IdentifierModifier(identifier: accessibilityIdentifier))
 
                 if isSecure {
                     Button {
@@ -185,5 +188,21 @@ struct EmptyStateView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title). \(message)")
+    }
+}
+
+/// Aplica un identificador de accesibilidad solo cuando existe.
+///
+/// `View.accessibilityIdentifier(_:)` no admite `nil`, así que este modificador
+/// mantiene el valor opcional que usa `FormField`.
+private struct IdentifierModifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
+        }
     }
 }
