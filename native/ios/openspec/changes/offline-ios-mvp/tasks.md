@@ -44,7 +44,10 @@ Estados: `[ ]` pendiente, `[~]` en curso, `[x]` hecho y probado localmente,
     fallback a caché; suite **188 tests, 0 fallos, 1 omitida**. Ver
     `evidence.md` §4.
   - [x] VoiceOver y scroll verificados en iPhone con el catálogo cacheado.
-  - [ ] XCUITest y Dynamic Type pendientes.
+  - [x] XCUITest y Dynamic Type: nuevo target `FinanceMDMUITests` (6 pruebas de
+    navegación + 2 de Dynamic Type) en verde; RED por identificadores ausentes.
+    Incluye el argumento `-UITestCleanSession` para no depender del estado del
+    simulador. Ver `evidence.md` §11.
 - [ ] **FMD-IOS-02** Núcleo local y scopes (protección, backup, corrupción,
   migración, generación/cancelación, dos usuarios/tenants/orígenes).
   - [x] RED observado para exclusión de backup:
@@ -68,8 +71,11 @@ Estados: `[ ]` pendiente, `[~]` en curso, `[x]` hecho y probado localmente,
   - [ ] Verificación física de `.complete` en la **caché de respuestas**
     (`OfflineResponseCacheTests/testSavedResponseUsesCompleteFileProtection`):
     la del catálogo ya pasó 1/1 (§6), esta no se había ejecutado en el
-    dispositivo. El 2026-12-11 el iPhone estaba *paired* pero *unavailable*;
-    la implementación ya aplica `.complete`
+    dispositivo. El 2026-12-11 el iPhone figuraba *paired* pero Xcode no lograba
+    conectarlo (túnel caído; el puerto USB mostraba `usbmuxd` sin túnel estable);
+    el usuario lo desbloqueó y conectó, y aun así `xcodebuild` agotó el
+    `-destination-timeout 600`. Falta reproducirlo con el iPhone desbloqueado y
+    conectado por cable. La implementación ya aplica `.complete`
     (`OfflineResponseCache.swift:134,152,158`). Ver `evidence.md` §10.
   - [x] Normalización de slash final comprobada.
   - [x] Suite completa: **161 tests, 0 failures, 1 skip** por metadata de

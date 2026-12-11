@@ -47,6 +47,7 @@ struct RegisterView: View {
                 textContentType: .name,
                 autocapitalization: .words,
                 submitLabel: .next,
+                accessibilityIdentifier: "register.nameField",
                 onSubmit: { focusedField = .email }
             )
             .focused($focusedField, equals: .name)
@@ -58,6 +59,7 @@ struct RegisterView: View {
                 keyboardType: .emailAddress,
                 textContentType: .emailAddress,
                 submitLabel: .next,
+                accessibilityIdentifier: "register.emailField",
                 onSubmit: { focusedField = .password }
             )
             .focused($focusedField, equals: .email)
@@ -69,6 +71,7 @@ struct RegisterView: View {
                 isSecure: true,
                 textContentType: .newPassword,
                 submitLabel: .go,
+                accessibilityIdentifier: "register.passwordField",
                 onSubmit: submit,
                 hint: "Mínimo 6 caracteres."
             )
@@ -84,6 +87,7 @@ struct RegisterView: View {
                 isEnabled: canSubmit,
                 action: submit
             )
+            .accessibilityIdentifier("register.submitButton")
 
             Text("Al registrarte aceptas los términos del servicio.")
                 .font(.footnote)

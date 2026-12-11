@@ -754,3 +754,76 @@ xcodebuild build-for-testing -project FinanceMDM.xcodeproj -scheme FinanceMDM \
   (`OfflineResponseCache.swift:134,152,158`), así que solo falta la ejecución
   en el dispositivo:
   `xcodebuild test -project FinanceMDM.xcodeproj -scheme FinanceMDM -destination 'id=00008140-000640C20A06801C' -only-testing:FinanceMDMTests/OfflineResponseCacheTests/testSavedResponseUsesCompleteFileProtection`
+
+### 11. XCUITest y Dynamic Type (2026-12-11)
+
+- **Nuevo target `FinanceMDMUITests`** (`bundle.ui-testing`, XcodeGen): antes solo
+  existía `FinanceMDMTests` (unit), hueco documentado en `inventory.md:140`.
+  Añadido al esquema `FinanceMDM` y a `testTargets`.
+- **RED primero:** 7 pruebas escritas antes de tocar la app; fallaban con
+  `No matches found for Elements matching predicate '"welcome.loginButton" IN identifiers'`,
+  es decir, por ausencia del identificador, no por configuración. Log:
+  `/private/var/…/T/opencode/uitest-red.log`.
+- **Cambios en la app (solo aditivos, sin comportamiento):**
+  `accessibilityIdentifier` en las 3 pantallas de bienvenida, y `FormField`
+  expone `accessibilityIdentifier` para que el identificador caiga sobre el
+  `TextField`/`SecureField` real y no sobre el contenedor (esto hizo fallar el
+  primer GREEN y se detectó en la ejecución).
+- **Pruebas verdes (7):**
+  - `WelcomeFlowUITests`: arranque a Welcome, apertura de login, login → registro,
+    envío de login deshabilitado hasta llenar ambos campos, y registro
+    deshabilitado con contraseña de 5 caracteres.
+  - `AccessibilityTextSizeUITests`: con `Large`, `XXXL` y `AccessibilityXXXL`
+    (vía `-UIPreferredContentSizeCategoryName`), la bienvenida y el login se
+    mantienen legibles y operativos, sin recortes ni controles fuera de pantalla.
+- **Decisiones de diseño que surgieron al ejecutar:**
+  1. **No se prueba el envío real** de login/registro desde UI: dispararía
+    peticiones de red (queda `isLoading` y el botón inhabilitado, y una aserción
+    instantánea sería intermitente). Esa conducta se cubre en las pruebas
+    unitarias de sesión; el alcance de UI validó únicamente la validación de
+    campos.
+  2. **Hallazgo funcional:** a texto `AccessibilityXXXL` el botón de envío del
+    login quedaba debajo del teclado (autofoco en el correo). La prueba lo hizo
+    fallar; se resolvió cerrando el teclado antes de desplazar el formulario
+    (patrón que queda como referencia para las siguientes pantallas).
+- **Suite completa:** **233 tests, 0 fallos, 2 omitidas** (`TEST SUCCEEDED`),
+  Xcode 27.2, `iPhone 18 Pro` / iOS 27.2; `.xcresult` en
+  `/private/var/…/T/opencode/FinanceMDM-suite-uitests-20261211.xcresult`.
+- Las pruebas de UI no corren en el CI de Ubuntu (no hay Xcode); su cobertura
+  queda documentada aquí y se revalida en local.
+
+#### Revisión de las pruebas de UI y correcciones aplicadas (2026-12-11)
+
+- **Hallazgo alto corregido:** la suite asumía que la app siempre arranca en
+  `WelcomeView`. Con una sesión previa en el simulador (Keychain + servidor
+  configurado), `RootView` muestra `MainTabView` y las 8 pruebas fallarían como
+  si faltaran los identificadores. Ahora la app borra el refresh token y marca
+  el fin de la restauración cuando se lanza con `-UITestCleanSession`
+  (`FinanceMDMApp.restoreSessionForLaunchEnvironment` +
+  `SessionManager.markSessionRestoreFinishedForUITests`), y las pruebas pasan
+  siempre ese argumento. Sin el argumento, el comportamiento de producción no
+  cambia.
+- **Aprendizajes que quedaron en el código de las pruebas:**
+  1. Sin ese hook, devolver antes de `restoreSession()` deja `isRestoring` en
+     `true` para siempre: la app se queda en “Restaurando sesión…”. Hay que
+     cerrar explícitamente ese estado.
+  2. Un target de UI-testing **no puede** importar símbolos de la app con
+     `@testable`: el nombre del argumento se duplica como constante documentada
+     en `FinanceMDMUITestCase` y en la app.
+  3. `View.accessibilityIdentifier(_:)` no acepta `nil`: hay modificador
+     condicional (`IdentifierModifier`) para mantener el parámetro opcional.
+  4. `tap()` no espera: cada toque va precedido de `waitForExistence`.
+  5. `XCTWaiter` con un `XCTNSPredicateExpectation` sobre elementos en animación
+     llegó a detener el runner: se sondea con `RunLoop` en intervalos de 0.25 s.
+  6. Tocar el cuerpo del teclado escribe un carácter; el cierre real es
+     `swipeDown` (`scrollDismissesKeyboard(.interactively)`) y no siempre basta,
+     así que la prueba solo lo intenta antes de desplazar.
+  7. `xcodegen generate` es obligatorio al añadir archivos a un target: sin
+     regenerar, el proyecto compila pero las pruebas nuevas no aparecen
+     (“Cannot find type … in scope”).
+- Cobertura asimétrica asumida: la comprobación de geometría completa (control
+  dentro de la pantalla) se aplica a la bienvenida, que no desplaza; el login se
+  valida como “visible y alcanzable” porque es contenido desplazable.
+- **Suite final tras las correcciones: 234 tests, 0 fallos, 2 omitidas**
+  (`TEST SUCCEEDED`), `.xcresult` en
+  `/private/var/…/T/opencode/FinanceMDM-suite-uitests-final.xcresult`.

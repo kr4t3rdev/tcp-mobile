@@ -40,6 +40,15 @@ final class SessionManager: ObservableObject {
 
     // MARK: - Ciclo de vida
 
+    /// Marca la restauración como terminada sin llegar a restaurar.
+    ///
+    /// Solo la usa el argumento de pruebas de UI `-UITestCleanSession`: en ese
+    /// camino la app no debe mostrar "Restaurando sesión…" para siempre.
+    /// No cambia el comportamiento de producción.
+    func markSessionRestoreFinishedForUITests() {
+        isRestoring = false
+    }
+
     /// Intenta restaurar la sesión al arrancar con el refresh token del Keychain.
     /// `APIClient` dispara el refresh automáticamente ante el primer 401.
     func restoreSession() async {

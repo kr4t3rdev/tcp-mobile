@@ -24,9 +24,11 @@ struct WelcomeView: View {
                     Text("FinanceMDM")
                         .font(.largeTitle)
                         .fontWeight(.bold)
+                        .accessibilityIdentifier("welcome.title")
                     Text("El estado de tu negocio, en tu bolsillo.")
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("welcome.tagline")
                 }
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared || reduceMotion ? 0 : 16)
@@ -37,9 +39,11 @@ struct WelcomeView: View {
                     PrimaryButton(title: "Iniciar sesión") {
                         showLogin = true
                     }
+                    .accessibilityIdentifier("welcome.loginButton")
                     Button("Crear cuenta") {
                         showRegister = true
                     }
+                    .accessibilityIdentifier("welcome.registerButton")
                     .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity, minHeight: 44)
 
