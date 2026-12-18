@@ -39,6 +39,11 @@ pestaña **Config → Servidor**), escribe la base del backend, por ejemplo:
 
 La app llama a `{BASE_URL}/api/mobile/v1/...`.
 
+Para una build interna con el servidor ya configurado, pasa el origen como build
+setting (sin `/api/mobile/v1`): `API_BASE_URL=https://financemdm.kr4t3rdev.xyz`.
+El valor predeterminado de `project.yml` queda vacío y conserva la opción de
+configurar el servidor manualmente.
+
 ## Arquitectura
 
 ```
@@ -147,6 +152,11 @@ Sources/FinanceMDM/
 xcodegen generate
 xcodebuild test -scheme FinanceMDM -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
+
+El scheme ejecuta `FinanceMDMTests` (unitarios) y `FinanceMDMUITests` (interfaz).
+Las primeras pruebas UI cubren la bienvenida, el acceso al formulario de login
+y la interacción con texto de accesibilidad XXXL; todavía no cubren el catálogo
+ni sus estados offline.
 
 ## Licencia
 

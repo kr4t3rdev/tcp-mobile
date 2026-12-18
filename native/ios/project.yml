@@ -16,6 +16,8 @@ targets:
           - Info.plist
     info:
       path: Sources/FinanceMDM/Info.plist
+      properties:
+        API_BASE_URL: "$(API_BASE_URL)"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kr4t3r.financemdm
@@ -25,10 +27,12 @@ targets:
         SWIFT_VERSION: "5.0"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         ENABLE_TESTABILITY: YES
+        API_BASE_URL: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     scheme:
       testTargets:
         - FinanceMDMTests
+        - FinanceMDMUITests
 
   FinanceMDMTests:
     type: bundle.unit-test
@@ -47,15 +51,32 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FinanceMDM.app/FinanceMDM"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
+  FinanceMDMUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests/FinanceMDMUITests
+    dependencies:
+      - target: FinanceMDM
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kr4t3r.financemdm.uitests
+        PRODUCT_NAME: FinanceMDMUITests
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   FinanceMDM:
     build:
       targets:
         FinanceMDM: [run, test, profile, analyze, archive]
         FinanceMDMTests: [test]
+        FinanceMDMUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
         - FinanceMDMTests
+        - FinanceMDMUITests

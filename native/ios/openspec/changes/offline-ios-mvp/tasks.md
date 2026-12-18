@@ -44,7 +44,12 @@ Estados: `[ ]` pendiente, `[~]` en curso, `[x]` hecho y probado localmente,
     fallback a caché; suite **188 tests, 0 fallos, 1 omitida**. Ver
     `evidence.md` §4.
   - [x] VoiceOver y scroll verificados en iPhone con el catálogo cacheado.
-  - [ ] XCUITest y Dynamic Type pendientes.
+  - [~] XCUITest y Dynamic Type: agregado `FinanceMDMUITests` con 3 pruebas
+    para bienvenida→login, formulario de login y acciones alcanzables a
+    tamaño XXXL; las tres pruebas dirigidas pasan en iPhone 18 Pro Simulator
+    (iOS 27.2) y las mismas 3 pasan en iPhone 16 Pro Max físico (iOS 27.2.1).
+    Ver `evidence.md` §11. Falta cubrir el catálogo y sus estados offline a
+    nivel UI; esto no cierra FMD-IOS-01.
 - [ ] **FMD-IOS-02** Núcleo local y scopes (protección, backup, corrupción,
   migración, generación/cancelación, dos usuarios/tenants/orígenes).
   - [x] RED observado para exclusión de backup:

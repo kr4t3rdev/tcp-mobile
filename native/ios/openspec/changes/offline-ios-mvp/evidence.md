@@ -352,6 +352,32 @@
 - Replay idempotente: el mismo delta aplicado en dos cargas no duplica ni
   resucita productos; pasa en `/tmp/fmd-check-ios03-tombstone-replay.xcresult`.
   Comportamiento ya implementado; no hubo RED legítimo.
+
+## XCUITest inicial (2026-12-12)
+
+- Se añadió el target `FinanceMDMUITests` al scheme de XcodeGen y
+  `UITests/FinanceMDMUITests/WelcomeFlowTests.swift`. La primera invocación no
+  llegó a ejecutar pruebas porque el target UI faltaba en
+  `targets.FinanceMDM.scheme.testTargets`; corregido en `project.yml`.
+- `testWelcomeActionsRemainReachableWithAccessibilityTextSize`:
+  **1 aprobada**, iPhone 18 Pro Simulator, iOS 27.2,
+  `.../tcp-mobile-uitests-red2/result.xcresult`.
+- `testWelcomeNavigatesToLoginWithoutServerConfiguration`:
+  **1 aprobada**, mismo simulador y resultado.
+- `testLoginRequiresBothCredentialsAtAccessibilityTextSize`:
+  **1 aprobada**, mismo simulador, `.../tcp-mobile-uitests-login/result.xcresult`.
+- Cobertura: bienvenida sin servidor, navegación a login, campos visibles,
+  envío deshabilitado sin credenciales y habilitado con valores sintéticos;
+  acciones de bienvenida alcanzables con categoría XXXL. No contacta el backend.
+- Suite combinada completa: **226 tests unitarios (2 omitidos) y 3 UI, 0
+  fallidos**, `TEST SUCCEEDED`, iPhone 18 Pro Simulator, iOS 27.2.
+  Resultado: `/private/var/folders/n_/2tnvb4k17q7bvzg4kk6lb14h0000gn/T/opencode/tcp-mobile-uitests-full/result.xcresult`.
+- XCUITest en dispositivo conectado: **3 aprobadas, 0 fallidas**, iPhone 16 Pro
+  Max, iOS 27.2.1, firmado para `DB2RD9ASP5`.
+  Resultado: `/private/var/folders/n_/2tnvb4k17q7bvzg4kk6lb14h0000gn/T/opencode/financemdm-iphone16promax-update/ui-tests-on-device.xcresult`.
+- Pendiente: aceptación del catálogo/offline en UI y las verificaciones físicas
+  indicadas en FMD-IOS-01. Esta evidencia parcial no marca FMD-IOS-01 como
+  completo.
 - Suite completa con tombstone/replay: **169 tests, 0 failures, 1 skipped**,
   `/tmp/fmd-suite-ios03-complete.xcresult`.
 
