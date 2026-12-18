@@ -102,7 +102,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
     }
 
     if (!response.ok) {
-      const isUnauthorizedStatus = response.status === 401 || response.status === 403;
+      const isUnauthorizedStatus = response.status === 401;
 
       // Single-flight refresh then one retry with a fresh token.
       if (isUnauthorizedStatus && allowAuthRetry && refreshCoordinator) {

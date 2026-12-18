@@ -34,13 +34,13 @@ describe('generated accounting API adapter', () => {
     ]);
   });
 
-  it('clears the mobile session on unauthorized bank-account responses', async () => {
+  it('preserves the mobile session on forbidden bank-account responses', async () => {
     const onUnauthorized = vi.fn();
     const fetchApi = vi.fn<FetchAPI>(async () => new Response('{}', { status: 403 }));
     const api = createGeneratedAccountingApi('https://example.test', () => 'access-token', fetchApi, onUnauthorized);
 
     await expect(api.listBankAccounts()).rejects.toMatchObject({ response: { status: 403 } });
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('clears the mobile session on unauthorized history responses', async () => {
@@ -52,7 +52,7 @@ describe('generated accounting API adapter', () => {
     expect(onUnauthorized).toHaveBeenCalledOnce();
   });
 
-  it('encodes bank-account identifiers and clears the session on forbidden history responses', async () => {
+  it('encodes bank-account identifiers and preserves the session on forbidden history responses', async () => {
     const onUnauthorized = vi.fn();
     const requests: string[] = [];
     const fetchApi = vi.fn<FetchAPI>(async (input) => {
@@ -63,7 +63,7 @@ describe('generated accounting API adapter', () => {
 
     await expect(api.getBankAccountHistory('bank/id')).rejects.toMatchObject({ response: { status: 403 } });
     expect(requests).toEqual(['https://example.test/api/mobile/v1/accounting/bank-accounts/bank%2Fid/history']);
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('deserializes the bank-account history contract returned by the backend', async () => {
@@ -195,7 +195,7 @@ describe('generated accounting API adapter', () => {
     expect(JSON.parse(requests[1].body ?? '{}')).toEqual(input);
   });
 
-  it('clears the mobile session on forbidden bank-transfer mutations', async () => {
+  it('preserves the mobile session on forbidden bank-transfer mutations', async () => {
     const onUnauthorized = vi.fn();
     const fetchApi = vi.fn<FetchAPI>(async () => new Response('{}', { status: 403 }));
     const api = createGeneratedAccountingApi('https://example.test', () => 'access-token', fetchApi, onUnauthorized);
@@ -206,7 +206,7 @@ describe('generated accounting API adapter', () => {
       monto: 100,
       motivo: 'Reposición',
     })).rejects.toMatchObject({ response: { status: 403 } });
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('downloads bank-transfer vouchers as binary PDFs', async () => {
@@ -297,12 +297,12 @@ describe('generated accounting API adapter', () => {
     expect(JSON.parse(requests[1].body ?? '{}')).toEqual(input);
   });
 
-  it('clears the mobile session on unauthorized bank-adjustment responses', async () => {
+  it('preserves the mobile session on forbidden bank-adjustment responses', async () => {
     const onUnauthorized = vi.fn();
     const fetchApi = vi.fn<FetchAPI>(async () => new Response('{}', { status: 403 }));
     const api = createGeneratedAccountingApi('https://example.test', () => 'access-token', fetchApi, onUnauthorized);
 
     await expect(api.listBankAdjustments()).rejects.toMatchObject({ response: { status: 403 } });
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 });

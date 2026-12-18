@@ -34,12 +34,12 @@ describe('generated sales API adapter', () => {
     ]);
   });
 
-  it('expires the local session callback on unauthorized mutations', async () => {
+  it('preserves the local session on forbidden mutations', async () => {
     const unauthorized = vi.fn();
     const fetchApi: FetchAPI = async () => new Response('unauthorized', { status: 403 });
     const api = createGeneratedSalesApi('https://example.test', () => 'secret-token', fetchApi, unauthorized);
 
     await expect(api.cancel('sale-1', { motivo: 'duplicate' })).rejects.toThrow();
-    expect(unauthorized).toHaveBeenCalledOnce();
+    expect(unauthorized).not.toHaveBeenCalled();
   });
 });

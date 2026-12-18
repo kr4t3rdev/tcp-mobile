@@ -78,7 +78,7 @@ describe('business surface loading orchestration', () => {
   it.each([
     ['dashboard', 401], ['dashboard', 403], ['products', 401], ['products', 403],
     ['stock', 401], ['stock', 403],
-  ])('calls the unauthorized callback for generated %s %s without logging bodies', async (endpoint, status) => {
+  ])('only expires the session for generated %s %s on 401', async (endpoint, status) => {
     const unauthorized = vi.fn();
     const fetchApi: FetchAPI = async () => new Response('sensitive error body', { status });
     const api = createGeneratedBusinessApi('https://example.test', () => 'secret-token', fetchApi, unauthorized);
@@ -89,6 +89,6 @@ describe('business surface loading orchestration', () => {
         : api.stock({ ubicacionId: 'location-1', tipoUbicacion: 'almacen' });
 
     await expect(request).rejects.toThrow();
-    expect(unauthorized).toHaveBeenCalledOnce();
+    expect(unauthorized).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
   });
 });

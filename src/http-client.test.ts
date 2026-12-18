@@ -95,7 +95,7 @@ describe('http-client', () => {
     });
   });
 
-  it('calls onUnauthorized once for 401 and 403 responses', async () => {
+  it('calls onUnauthorized only for 401 responses', async () => {
     const onUnauthorized = vi.fn();
     let status = 401;
     const fetchMock = makeFetch(() => jsonResponse({ error: 'x' }, status));
@@ -109,11 +109,32 @@ describe('http-client', () => {
     await expect(client.get('/a')).rejects.toThrow();
     status = 403;
     await expect(client.get('/b')).rejects.toThrow();
-    expect(onUnauthorized).toHaveBeenCalledTimes(2);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
 
     status = 500;
     await expect(client.get('/c')).rejects.toThrow();
-    expect(onUnauthorized).toHaveBeenCalledTimes(2);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not refresh or clear the session for a forbidden response', async () => {
+    const refreshOnUnauthorized = vi.fn();
+    const onUnauthorized = vi.fn();
+    const fetchMock = makeFetch(() => jsonResponse({ error: 'Sin permisos' }, 403));
+    const client = createHttpClient({
+      baseUrl: 'https://api.test',
+      getToken: async () => 'tok',
+      fetchApi: fetchMock as unknown as typeof fetch,
+      refreshOnUnauthorized,
+      onUnauthorized,
+    });
+
+    await expect(client.get('/secure')).rejects.toMatchObject({
+      status: 403,
+      message: 'Sin permisos',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(refreshOnUnauthorized).not.toHaveBeenCalled();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('extracts plain message when body is not json', async () => {

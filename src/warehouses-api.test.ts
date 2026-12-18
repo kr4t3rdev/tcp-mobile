@@ -96,9 +96,9 @@ describe('isUnauthorizedResponse', () => {
     expect(isUnauthorizedResponse(error)).toBe(true);
   });
 
-  it('returns true for 403 error', () => {
+  it('returns false for 403 error', () => {
     const error = { response: { status: 403 } };
-    expect(isUnauthorizedResponse(error)).toBe(true);
+    expect(isUnauthorizedResponse(error)).toBe(false);
   });
 
   it('returns false for other errors', () => {

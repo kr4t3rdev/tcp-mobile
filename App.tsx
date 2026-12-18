@@ -71,30 +71,30 @@ function AppRoot(): JSX.Element {
     setAuthScreen('welcome');
   }, [manager]);
   const businessApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedBusinessApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedBusinessApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const salesApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedSalesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedSalesApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const productsApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedProductsApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedProductsApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const clientsApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedClientsApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedClientsApi(apiBaseUrl, () => manager.getAccessToken(), handleUnauthorized, undefined, manager.authenticatedFetch)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const providersApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedProvidersApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedProvidersApi(apiBaseUrl, () => manager.getAccessToken(), handleUnauthorized, undefined, manager.authenticatedFetch)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const warehousesApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedWarehousesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedWarehousesApi(apiBaseUrl, () => manager.getAccessToken(), handleUnauthorized, undefined, manager.authenticatedFetch)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const accountingClients = useMemo(() => manager && apiBaseUrl
-    ? createAccountingClients(apiBaseUrl, () => manager.getAccessToken(), handleUnauthorized)
+    ? createAccountingClients(apiBaseUrl, () => manager.getAccessToken(), handleUnauthorized, manager.authenticatedFetch)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
   const adminApi = useMemo(() => manager && apiBaseUrl
-    ? createGeneratedAdminApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized)
+    ? createGeneratedAdminApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized)
     : null, [apiBaseUrl, handleUnauthorized, manager]);
-  const getTokenAsync = useCallback(async () => manager?.getAccessToken() ?? '', [manager]);
+  const getTokenAsync = useCallback(async () => manager?.validAccessToken() ?? '', [manager]);
   const refreshOnUnauthorized = useCallback(async () => { await manager?.refresh(); }, [manager]);
   const httpOptions = useMemo(() => ({
     refreshOnUnauthorized,
@@ -135,17 +135,22 @@ function AppRoot(): JSX.Element {
   const posApi = useMemo(() => manager && apiBaseUrl ? createPosApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const reparacionesApi = useMemo(() => manager && apiBaseUrl ? createReparacionesApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
   const companyApi = useMemo(() => manager && apiBaseUrl ? createCompanyApiClient(apiBaseUrl, getTokenAsync, undefined, undefined, httpOptions) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
-  const usersApi = useMemo(() => manager && apiBaseUrl ? createGeneratedUsersApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
+  const usersApi = useMemo(() => manager && apiBaseUrl ? createGeneratedUsersApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const referralsApi = useMemo(() => manager && apiBaseUrl ? createReferidosApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync]);
-  const licensesApi = useMemo(() => manager && apiBaseUrl ? createGeneratedLicensesApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
+  const licensesApi = useMemo(() => manager && apiBaseUrl ? createGeneratedLicensesApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const plansApi = useMemo(() => manager && apiBaseUrl ? createPlanesApiClient(apiBaseUrl, getTokenAsync) : null, [apiBaseUrl, manager, getTokenAsync, httpOptions]);
-  const dashboardApi = useMemo(() => manager && apiBaseUrl ? createGeneratedDashboardApi(apiBaseUrl, () => manager.getAccessToken(), undefined, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
+  const dashboardApi = useMemo(() => manager && apiBaseUrl ? createGeneratedDashboardApi(apiBaseUrl, () => manager.getAccessToken(), manager.authenticatedFetch, handleUnauthorized) : null, [apiBaseUrl, manager, handleUnauthorized]);
   const handleLogout = useCallback(async () => {
     if (!manager) return;
-    await manager.logout();
-    setCurrentUser(null);
-    setAuthScreen('welcome');
-    setStatus('signed-out');
+    try {
+      await manager.logout();
+    } catch {
+      // Local credentials are cleared even when the device is offline.
+    } finally {
+      setCurrentUser(null);
+      setAuthScreen('welcome');
+      setStatus('signed-out');
+    }
   }, [manager]);
 
   useEffect(() => {
@@ -153,7 +158,14 @@ function AppRoot(): JSX.Element {
       setStatus('error');
       return;
     }
+    manager.onExpired = () => {
+      setCurrentUser(null);
+      setAuthScreen('welcome');
+      setStatus('signed-out');
+    };
+    let active = true;
     manager.restore().then((session) => {
+      if (!active) return;
       if (session) {
         setCurrentUser(session.user);
         setStatus('signed-in');
@@ -161,8 +173,12 @@ function AppRoot(): JSX.Element {
         setStatus('signed-out');
       }
     }).catch(() => {
-      setStatus('signed-out');
+      if (active) setStatus('signed-out');
     });
+    return () => {
+      active = false;
+      manager.onExpired = undefined;
+    };
   }, [manager]);
 
   if (status === 'loading') return <StatusScreen message="Cargando sesión…" />;

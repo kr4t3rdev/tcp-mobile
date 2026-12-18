@@ -80,12 +80,12 @@ describe('generated cash financing API adapter', () => {
     expect(JSON.parse(requests[1].body ?? '{}')).toEqual(payment);
   });
 
-  it('clears the mobile session on unauthorized financing responses', async () => {
+  it('preserves the mobile session on forbidden financing responses', async () => {
     const onUnauthorized = vi.fn();
     const fetchApi = vi.fn<FetchAPI>(async () => new Response('{}', { status: 403 }));
     const api = createGeneratedCashFinancingApi('https://example.test', () => 'access-token', fetchApi, onUnauthorized);
 
     await expect(api.listCashLoans()).rejects.toMatchObject({ response: { status: 403 } });
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 });

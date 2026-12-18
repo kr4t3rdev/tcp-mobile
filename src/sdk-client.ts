@@ -22,6 +22,7 @@ export function createGeneratedAuthClient(
   const api = new AuthApi(configuration);
 
   return {
+    me: () => api.mobileGetAuthMe(),
     login: async (email, password) => api.mobilePostAuthLogin({ loginRequest: { email, password } }),
     register: async (name, email, password) =>
       api.mobilePostAuthRegister({ registerRequest: { name, email, password } }),

@@ -22,7 +22,7 @@ export type UnauthorizedHandler = () => void | Promise<void>;
  * @param {string} baseUrl - API origin or mobile v1 base path.
  * @param {() => string | null} getAccessToken - In-memory access-token provider.
  * @param {FetchAPI} fetchApi - Optional fetch implementation for tests or platform adapters.
- * @param {UnauthorizedHandler} onUnauthorized - Called for generated 401/403 responses.
+ * @param {UnauthorizedHandler} onUnauthorized - Called for generated 401 responses.
  * @returns {ProductsApiClient} Authenticated products operations.
  */
 export function createGeneratedProductsApi(
@@ -63,5 +63,5 @@ export function isUnauthorizedResponse(error: unknown): boolean {
   const response = 'response' in error ? error.response : undefined;
   if (!response || typeof response !== 'object' || !('status' in response)) return false;
   const status = response.status;
-  return status === 401 || status === 403;
+  return status === 401;
 }

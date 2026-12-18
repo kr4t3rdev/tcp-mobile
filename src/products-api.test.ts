@@ -76,13 +76,13 @@ describe('products API adapter', () => {
     expect(requests[0].url).toBe('https://example.test/api/mobile/v1/products/stock');
   });
 
-  it.each([401, 403])('calls onUnauthorized for %s response without logging body', async (status) => {
+  it.each([401, 403])('only calls onUnauthorized for 401, not %s', async (status) => {
     const onUnauthorized = vi.fn();
     const fetchApi: FetchAPI = async () => new Response('sensitive', { status });
     const api = createGeneratedProductsApi('https://example.test', () => 'tok', fetchApi, onUnauthorized);
 
     await expect(api.list()).rejects.toThrow();
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
   });
 
   it('does not call onUnauthorized for non-auth errors', async () => {
@@ -96,9 +96,9 @@ describe('products API adapter', () => {
 });
 
 describe('isUnauthorizedResponse', () => {
-  it('returns true for 401 and 403 status objects', () => {
+  it('returns true only for 401 status objects', () => {
     expect(isUnauthorizedResponse({ response: { status: 401 } })).toBe(true);
-    expect(isUnauthorizedResponse({ response: { status: 403 } })).toBe(true);
+    expect(isUnauthorizedResponse({ response: { status: 403 } })).toBe(false);
   });
 
   it('returns false for other statuses and non-objects', () => {

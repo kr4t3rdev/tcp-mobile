@@ -57,42 +57,43 @@ export function createAccountingClients(
   baseUrl: string,
   getAccessToken: () => string | null,
   onUnauthorized: () => Promise<void>,
+  fetchApi?: typeof fetch,
 ): AccountingClients {
   return {
-    banking: createGeneratedAccountingApi(baseUrl, getAccessToken, undefined, onUnauthorized),
+    banking: createGeneratedAccountingApi(baseUrl, getAccessToken, fetchApi, onUnauthorized),
     reconciliation: createGeneratedReconciliationApi(
       baseUrl,
       getAccessToken,
-      undefined,
+      fetchApi,
       onUnauthorized,
     ),
     receivablesPayables: createGeneratedReceivablesPayablesApi(
       baseUrl,
       getAccessToken,
-      undefined,
+      fetchApi,
       onUnauthorized,
     ),
     cashFinancing: createGeneratedCashFinancingApi(
       baseUrl,
       getAccessToken,
-      undefined,
+      fetchApi,
       onUnauthorized,
     ),
     advances: createGeneratedAccountingAdvancesApi(
       baseUrl,
       getAccessToken,
-      undefined,
+      fetchApi,
       onUnauthorized,
     ),
-    capital: createGeneratedCapitalApi(baseUrl, getAccessToken, undefined, onUnauthorized),
-    exchange: createGeneratedExchangeApi(baseUrl, getAccessToken, undefined, onUnauthorized),
+    capital: createGeneratedCapitalApi(baseUrl, getAccessToken, fetchApi, onUnauthorized),
+    exchange: createGeneratedExchangeApi(baseUrl, getAccessToken, fetchApi, onUnauthorized),
     paymentTypes: createGeneratedPaymentTypesApi(
       baseUrl,
       getAccessToken,
-      undefined,
+      fetchApi,
       onUnauthorized,
     ),
-    logs: createGeneratedAccountingLogsApi(baseUrl, getAccessToken, undefined, onUnauthorized),
-    reports: createAccountingReportsApi({ baseUrl, getAccessToken, onUnauthorized }),
+    logs: createGeneratedAccountingLogsApi(baseUrl, getAccessToken, fetchApi, onUnauthorized),
+    reports: createAccountingReportsApi({ baseUrl, getAccessToken, onUnauthorized, fetchApi }),
   };
 }

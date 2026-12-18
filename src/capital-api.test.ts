@@ -58,12 +58,12 @@ describe('generated capital API adapter', () => {
     expect(JSON.parse(requests[2].body ?? '{}')).toEqual(paymentInput);
   });
 
-  it('clears the mobile session on unauthorized capital responses', async () => {
+  it('preserves the mobile session on forbidden capital responses', async () => {
     const onUnauthorized = vi.fn();
     const fetchApi = vi.fn<FetchAPI>(async () => new Response('{}', { status: 403 }));
     const api = createGeneratedCapitalApi('https://example.test', () => 'access-token', fetchApi, onUnauthorized);
 
     await expect(api.listCapitalInjections()).rejects.toMatchObject({ response: { status: 403 } });
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 });

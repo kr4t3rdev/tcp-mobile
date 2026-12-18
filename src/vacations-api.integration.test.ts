@@ -83,11 +83,11 @@ describe('vacations-api integration', () => {
     expect(call.url).toBe('http://localhost:3000/api/empleados/vacaciones/v-1');
   });
 
-  it('calls onUnauthorized on 403 responses', async () => {
+  it('does not call onUnauthorized on 403 responses', async () => {
     const onUnauthorized = vi.fn();
     mockFetch.setDefaultResponse({ error: 'Prohibido' }, 403);
 
     await expect(setup(onUnauthorized).list()).rejects.toThrow();
-    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 });

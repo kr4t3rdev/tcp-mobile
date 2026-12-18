@@ -89,7 +89,7 @@ describe('generated admin API adapter', () => {
   it.each([
     ['health', 401], ['health', 403], ['tenants', 401], ['tenants', 403],
     ['lock', 401], ['lock', 403], ['approve', 401], ['approve', 403],
-  ])('calls the unauthorized callback for generated %s %s without logging bodies', async (endpoint, status) => {
+  ])('only expires the session for generated %s %s on 401', async (endpoint, status) => {
     const unauthorized = vi.fn();
     const fetchApi: FetchAPI = async () => new Response('sensitive error body', { status });
     const api = createGeneratedAdminApi('https://example.test', () => 'secret-token', fetchApi, unauthorized);
@@ -102,7 +102,7 @@ describe('generated admin API adapter', () => {
           : api.approve('m-1', 'manager');
 
     await expect(request).rejects.toThrow();
-    expect(unauthorized).toHaveBeenCalledOnce();
+    expect(unauthorized).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
   });
 });
 

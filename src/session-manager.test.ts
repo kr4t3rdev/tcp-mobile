@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createGeneratedProductsApi } from './products-api';
 import type { AuthenticatedUser, AuthSession, TokenPair } from '../sdks/mobile-v1/typescript/src/models';
 import { SessionAuthError, SessionManager, type AuthClient, type SecureSessionStorage } from './session-manager';
 
@@ -46,6 +47,75 @@ describe('SessionManager', () => {
 
   beforeEach(() => {
     storage = new MemoryStorage();
+  });
+
+  it('shares a refresh across clients when 15-minute access expires', async () => {
+    const client = createClient();
+    const manager = new SessionManager({ client, storage });
+    vi.useFakeTimers();
+    try {
+      vi.mocked(client.login).mockResolvedValue({
+        ...session('old', 'initial'), accessToken: { token: 'old', expiresInSeconds: 900 },
+      });
+      await manager.login('user@example.com', 'password');
+      expect(await manager.validAccessToken()).toBe('old');
+      vi.advanceTimersByTime(900_000);
+      expect(await Promise.all([manager.validAccessToken(), manager.validAccessToken()]))
+        .toEqual(['access-2', 'access-2']);
+      expect(client.refresh).toHaveBeenCalledOnce();
+      expect(storage.value).toBe('refresh-2');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the refresh credential on a temporary outage', async () => {
+    const client = createClient();
+    const manager = new SessionManager({ client, storage });
+    await manager.login('user@example.com', 'password');
+    vi.mocked(client.refresh).mockRejectedValueOnce(new TypeError('Network request failed'));
+    await expect(manager.refresh()).rejects.toThrow();
+    expect(storage.value).toBe('refresh-1');
+    expect((await manager.refresh()).accessToken).toBe('access-2');
+  });
+
+  it('retries SDK requests with a rotated bearer exactly once and preserves forbidden errors', async () => {
+    const client = createClient();
+    const manager = new SessionManager({ client, storage });
+    await manager.login('user@example.com', 'password');
+    const sent: Array<string | null> = [];
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      sent.push(new Headers(init.headers).get('authorization'));
+      return new Response('{}', { status: sent.length === 1 ? 401 : 403 });
+    });
+    try {
+      const expired = vi.fn();
+      const api = createGeneratedProductsApi(
+        'https://example.test', () => manager.getAccessToken(), manager.authenticatedFetch, expired,
+      );
+      await expect(api.list()).rejects.toMatchObject({ response: { status: 403 } });
+      expect(sent).toEqual(['Bearer access-1', 'Bearer access-2']);
+      expect(expired).not.toHaveBeenCalled();
+      expect(client.refresh).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not restore credentials when logout races a refresh', async () => {
+    const client = createClient();
+    const manager = new SessionManager({ client, storage });
+    await manager.login('user@example.com', 'password');
+    let finish!: (value: TokenPair) => void;
+    const deferred = new Promise<TokenPair>(resolve => { finish = resolve; });
+    vi.mocked(client.refresh).mockReturnValue(deferred);
+    const pending = manager.refresh();
+    await Promise.resolve();
+    await manager.clearLocalSession();
+    finish(pair('late', 'late-refresh'));
+    await expect(pending).rejects.toThrow();
+    expect(manager.getAccessToken()).toBeNull();
+    expect(storage.value).toBeUndefined();
   });
 
   it('logs in without persisting the password and keeps access token in memory', async () => {
@@ -132,11 +202,13 @@ describe('SessionManager', () => {
   it('reloads a persisted refresh token and rotates into an authenticated session', async () => {
     storage.value = 'refresh-from-storage';
     const client = createClient({ refresh: vi.fn(async () => pair('access-after-reload', 'refresh-after-reload')) });
+    Object.assign(client, { me: vi.fn(async () => user) });
     const manager = new SessionManager({ client, storage });
 
     const result = await manager.restore();
 
     expect(result?.accessToken).toBe('access-after-reload');
+    expect(result?.user).toEqual(user);
     expect(result).not.toHaveProperty('refreshToken');
     expect(JSON.stringify(result)).not.toContain('refresh-after-reload');
     expect(manager.getAccessToken()).toBe('access-after-reload');

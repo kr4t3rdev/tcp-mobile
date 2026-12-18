@@ -12,6 +12,7 @@ export interface SecureSessionStorage {
 }
 
 export interface AuthClient {
+  me?(): Promise<AuthenticatedUser>;
   login(email: string, password: string): Promise<AuthSession>;
   register(name: string, email: string, password: string): Promise<RegisterResponse>;
   refresh(refreshToken: string): Promise<TokenPair>;
@@ -55,6 +56,11 @@ export class SessionAuthError extends Error {
  * @returns {SessionManager} Session lifecycle manager.
  */
 export class SessionManager {
+  onExpired?: () => void;
+  private storageQueue = Promise.resolve();
+  private generation = 0;
+  private expiresAt = 0;
+  private rotation?: Promise<SessionSnapshot>;
   private accessToken: string | null = null;
   private user: AuthenticatedUser | null = null;
   private readonly client: AuthClient;
@@ -74,12 +80,15 @@ export class SessionManager {
    * @returns {Promise<SessionSnapshot>} Authenticated session snapshot.
    */
   async login(email: string, password: string): Promise<SessionSnapshot> {
+    const generation = ++this.generation;
+    this.rotation = undefined;
     try {
       const result = await this.client.login(email, password);
-      await this.commitTokens(result.accessToken.token, result.refreshToken.token);
+      await this.commitTokens(result, generation);
       this.user = result.user;
       return this.snapshot();
     } catch (error) {
+      if (generation !== this.generation) throw error;
       return this.failAuth(error, 'Login failed');
     }
   }
@@ -106,16 +115,16 @@ export class SessionManager {
     * @returns {Promise<SessionSnapshot | null>} Restored session or null without a stored token.
     */
   async restore(): Promise<SessionSnapshot | null> {
-    const refreshToken = await this.storage.getRefreshToken();
-    if (!refreshToken) return null;
-
-    try {
-      const result = await this.client.refresh(refreshToken);
-      await this.commitTokens(result.accessToken.token, result.refreshToken.token);
-      return this.snapshot();
-    } catch (error) {
-      return this.failAuth(error, 'Unable to restore session');
+    const generation = this.generation;
+    if (!await this.storage.getRefreshToken()) return null;
+    if (generation !== this.generation) return null;
+    await this.refresh();
+    if (this.client.me) {
+      const profile = await this.client.me();
+      if (generation !== this.generation) return null;
+      this.user = profile;
     }
+    return this.snapshot();
   }
 
   /**
@@ -123,17 +132,68 @@ export class SessionManager {
    * @returns {Promise<SessionSnapshot>} Updated session snapshot.
    */
   async refresh(): Promise<SessionSnapshot> {
+    if (this.rotation) return this.rotation;
+    const operation = this.rotate(this.generation);
+    this.rotation = operation;
+    try {
+      return await operation;
+    } finally {
+      if (this.rotation === operation) this.rotation = undefined;
+    }
+  }
+
+  private async rotate(generation: number): Promise<SessionSnapshot> {
     const refreshToken = await this.storage.getRefreshToken();
+    if (generation !== this.generation) throw new Error('Session changed');
     if (!refreshToken) throw new Error('No active session');
 
     try {
       const result = await this.client.refresh(refreshToken);
-      await this.commitTokens(result.accessToken.token, result.refreshToken.token);
+      await this.commitTokens(result, generation);
       return this.snapshot();
     } catch (error) {
-      return this.failAuth(error, 'Session refresh failed');
+      const status = (error as { response?: { status?: number } } | null)?.response?.status;
+      if (generation !== this.generation || !status || ![400, 401].includes(status)) {
+        throw error;
+      }
+      await this.clearSession('Session refresh failed');
+      if (generation + 1 === this.generation) this.onExpired?.();
+      throw await this.sessionExpiredError(error);
     }
   }
+
+  /** Refresh before dispatch, including the first request after background suspension. */
+  async validAccessToken(): Promise<string> {
+    if (!this.accessToken) return '';
+    if (this.rotation || Date.now() + 30_000 >= this.expiresAt) {
+      return (await this.refresh()).accessToken;
+    }
+    return this.accessToken;
+  }
+
+  /** SDK transport: never replay a mutation under another account or tenant. */
+  readonly authenticatedFetch: typeof fetch = async (input, init) => {
+    const headers = new Headers(init?.headers);
+    const original = headers.get('authorization');
+    if (!original) return fetch(input, init);
+    if (!this.accessToken || original !== `Bearer ${this.accessToken}`) {
+      throw new Error('Session changed');
+    }
+    const generation = this.generation;
+    const token = await this.validAccessToken();
+    if (generation !== this.generation || !token) throw new Error('Session changed');
+    headers.set('Authorization', `Bearer ${token}`);
+    let response = await fetch(input, { ...init, headers });
+    if (generation !== this.generation) throw new Error('Session changed');
+    if (response.status === 401) {
+      if (token === this.accessToken) await this.refresh();
+      if (generation !== this.generation || !this.accessToken) throw new Error('Session changed');
+      headers.set('Authorization', `Bearer ${this.accessToken}`);
+      response = await fetch(input, { ...init, headers });
+      if (generation !== this.generation) throw new Error('Session changed');
+    }
+    return response;
+  };
 
   /**
    * @description Switches tenant and atomically replaces the token pair.
@@ -141,15 +201,19 @@ export class SessionManager {
    * @returns {Promise<SwitchTenantResponse>} Token response for the selected tenant.
    */
   async switchTenant(tenantId: string): Promise<SessionSnapshot> {
-    if (!this.accessToken) throw new Error('No active session');
+    const token = await this.validAccessToken();
+    if (!token) throw new Error('No active session');
+    const generation = ++this.generation;
     try {
-      const result = await this.client.switchTenant(tenantId, this.accessToken);
-      await this.commitTokens(result.accessToken.token, result.refreshToken.token);
+      const result = await this.client.switchTenant(tenantId, token);
+      await this.commitTokens(result, generation);
       this.user = this.user
         ? { ...this.user, tenantId: result.tenantId, tenantRole: result.tenantRole }
         : null;
       return this.snapshot();
     } catch (error) {
+      if (generation !== this.generation ||
+          (error as { response?: { status?: number } } | null)?.response?.status !== 401) throw error;
       return this.failAuth(error, 'Tenant switch failed');
     }
   }
@@ -160,7 +224,8 @@ export class SessionManager {
    */
   async logout(): Promise<void> {
     try {
-      if (this.accessToken) await this.client.logout(this.accessToken);
+      const token = await this.validAccessToken();
+      if (token) await this.client.logout(token);
     } finally {
       await this.clearSession('Logged out');
     }
@@ -184,13 +249,23 @@ export class SessionManager {
 
   /**
    * @description Replaces the persistent refresh token before updating in-memory access state.
-   * @param {string} accessToken - New access token kept in memory.
-   * @param {string} refreshToken - New refresh token stored securely.
+   * @param {TokenPair} pair - Rotated credentials and server-provided TTL.
+   * @param {number} generation - Session that initiated the request.
    * @returns {Promise<void>} Resolves after the storage write succeeds.
    */
-  private async commitTokens(accessToken: string, refreshToken: string): Promise<void> {
-    await this.storage.replaceRefreshToken(refreshToken);
-    this.accessToken = accessToken;
+  private async commitTokens(pair: TokenPair, generation: number): Promise<void> {
+    if (generation !== this.generation) throw new Error('Session changed');
+    await this.persist(pair.refreshToken.token);
+    if (generation !== this.generation) throw new Error('Session changed');
+    this.expiresAt = Date.now() + pair.accessToken.expiresInSeconds * 1000;
+    this.accessToken = pair.accessToken.token;
+  }
+
+  /** Serialize secure storage writes so a slow refresh cannot undo logout. */
+  private persist(value: string | null): Promise<void> {
+    const write = this.storageQueue.then(() => this.storage.replaceRefreshToken(value));
+    this.storageQueue = write.catch(() => undefined);
+    return write;
   }
 
   /**
@@ -199,9 +274,12 @@ export class SessionManager {
    * @returns {Promise<void>} Resolves after secure storage is cleared.
    */
   private async clearSession(message: string): Promise<void> {
+    this.generation++;
+    this.rotation = undefined;
+    this.expiresAt = 0;
     this.accessToken = null;
     this.user = null;
-    await this.storage.replaceRefreshToken(null);
+    await this.persist(null);
     this.logger.warn(message);
   }
 
